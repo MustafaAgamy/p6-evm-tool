@@ -152,10 +152,10 @@ def _kpi_variance(ctx):
 
 def _kpi_spi(ctx):
     e = ctx.evm or {}
-    return P.kpi_group([P.kpi('SPI' + ctx.baseline_ax(), fmt.pct01(e.get('spi'), dp=0),
+    return P.kpi_group([P.kpi('SPI' + ctx.baseline_ax(), fmt.pct01(e.get('spi'), dp=2),
                               sub='schedule performance index', tone=_ratio_tone(e.get('spi')),
                               spark=_spark(ctx, 'spi'),
-                              delta=_delta(ctx, 'spi', lambda d: f'{d:+.2f}'),
+                              delta=_delta(ctx, 'spi', lambda d: f'{d * 100:+.2f}%'),
                               delta_tone='neutral')])
 
 

@@ -23,6 +23,31 @@ def _iso_day(x):
     return x.date().isoformat() if hasattr(x, 'date') else (str(x)[:10] if x else None)
 
 
+def project_finish_dates(data):
+    """Project ▸ Overview finish dates (Decision 013, Ibrahim 2026-12-29), each read ON ITS OWN:
+
+    Forecast finish = the LATEST current finish of ANY activity, whatever its type - its actual
+                      finish when completed, else its remaining early finish, else its planned finish.
+    Baseline finish = the LATEST finish of ANY activity in the baseline - P6's BL Project Finish
+                      (baseline_dates_by_id), else the baseline's planned finish (baseline_by_id).
+    Delay (Calendar days) = Baseline finish - Forecast finish in calendar days; the sign is what the
+                      subtraction gives (late = negative). None when either date is missing.
+
+    Reading the latest DATE (not one chosen activity) means two activities sharing the latest date
+    never matter (SNT: a task and the finish milestone tie) and a project with no finish deadline
+    still shows its slip against the baseline (Giza Zoo read 0 under the old float rule)."""
+    def cur(a):
+        return a.get('actual_finish') or a.get('remaining_early_finish') or a.get('planned_finish')
+    fc = max((f for f in (cur(a) for a in (getattr(data, 'activities', None) or {}).values()) if f), default=None)
+    own = [(b or {}).get('finish') for b in (getattr(data, 'baseline_dates_by_id', None) or {}).values()]
+    bl = max((f for f in own if f), default=None)
+    if bl is None:
+        bl = max((f for f in ((b or {}).get('planned_finish')
+                              for b in (getattr(data, 'baseline_by_id', None) or {}).values()) if f), default=None)
+    delay = (bl.date() - fc.date()).days if (fc is not None and bl is not None) else None
+    return {'forecast_finish': fc, 'baseline_finish': bl, 'delay_calendar_days': delay}
+
+
 def p6_finish_day(f, s=None):
     """A FINISH P6 stores at 00:00 is the END of the day before (P6 shows 02-Jun for a finish saved
     as 03-Jun 00:00) - so it is read one second earlier, never before the start `s`."""

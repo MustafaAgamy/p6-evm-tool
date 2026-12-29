@@ -198,7 +198,8 @@ def period_summary(prev, curr, prev_metrics, curr_metrics):
             'ev_of_pv_period': round(ev_var / pv_var, 2) if pv_var > 0 else None,
         }
         ev['planned_variance'] = round(ev['planned_now'] - ev['planned_prev'], 1)
-    spi_variance = round(curr_spi - prev_spi, 2) if (prev_spi is not None and curr_spi is not None) else None
+    # kept to 4 decimals so SPI reads as a % to 2 decimals (Decision 013: 0.6416 -> 64.16%)
+    spi_variance = round(curr_spi - prev_spi, 4) if (prev_spi is not None and curr_spi is not None) else None
 
     fin_prev = _project_finish(prev)
     fin_now = _project_finish(curr)
@@ -218,8 +219,8 @@ def period_summary(prev, curr, prev_metrics, curr_metrics):
         'delay_prev': delay_prev,
         'delay_now': delay_now,
         'delay_change': delay_change,
-        'prev_spi': round(prev_spi, 2) if prev_spi is not None else None,
-        'curr_spi': round(curr_spi, 2) if curr_spi is not None else None,
+        'prev_spi': round(prev_spi, 4) if prev_spi is not None else None,
+        'curr_spi': round(curr_spi, 4) if curr_spi is not None else None,
         'spi_variance': spi_variance,
         'forecast_finish_prev': _fmt(fin_prev),
         'forecast_finish_now': _fmt(fin_now),

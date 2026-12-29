@@ -22,6 +22,7 @@ when the schedule carries no milestone-float delay_days). Never raises on empty 
 """
 from datetime import datetime
 
+
 _MONTHS = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec']
 
 
@@ -79,15 +80,16 @@ def _num(x):
 
 
 def _delay_days(result):
-    """Delay in days, exactly as renderOverview resolves it: result.delay_days, else
-    (expected_finish − baseline_finish) in calendar days when both are present."""
-    d = result.get('delay_days')
+    """Delay (Calendar days) exactly as renderOverview shows it (Decision 013): the parse result's
+    delay_calendar_days, else Baseline finish - Forecast finish in calendar days from the two dates
+    on screen; the sign is what the subtraction gives (late = negative)."""
+    d = result.get('delay_calendar_days')
     if d is not None:
         return d
     ef = _parse_date(result.get('expected_finish'))
     bf = _parse_date(result.get('baseline_finish'))
     if ef and bf:
-        return (ef - bf).days
+        return (bf.date() - ef.date()).days
     return None
 
 
@@ -98,14 +100,14 @@ def _spi_status(spi):
 
 
 def _summary_block(result, meta):
-    """Header chips → a small key/value table (Project · Data date · Activities · Calendars · WBS)."""
+    """Header chips → a small key/value table (Project · Data date · Activities · Cost-loaded). The
+    calendars chip is gone (Decision 013)."""
     cats = result.get('categories') or {}
     project = result.get('project_name') or meta.get('project_name') or 'Project'
     rows = [
         ['Project', project],
         ['Data date', _fmt_date(result.get('data_date') or meta.get('data_date'))],
         ['Activities', _num(result.get('activity_count'))],
-        ['Calendars', _num(result.get('calendar_count'))],
     ]
     cl = result.get('cost_loaded') or None
     if cl:
@@ -133,23 +135,25 @@ def _kpi_block(result, approx=False):
     spi = src.get('spi')
     tag = ''
     delay = _delay_days(result)
-    delay_note = '' if delay is None else ('late' if delay > 0 else ('early' if delay < 0 else 'on time'))
+    delay_note = '' if delay is None else ('late' if delay < 0 else ('early' if delay > 0 else 'on time'))
     rows = [
-        ['SPI · schedule' + ax, _round2(spi) if spi is not None else '—', _spi_status(spi)],
+        ['SPI · schedule %' + ax, round(spi * 100, 2) if spi is not None else '—',
+         ('% · ' + _spi_status(spi)) if spi is not None else ''],
         ['Forecast finish', _fmt_date(result.get('expected_finish')), ''],
-        ['Delay' + ax, delay if delay is not None else '—', ('days ' + delay_note).strip() if delay is not None else ''],
+        ['Delay (Calendar days)' + ax, delay if delay is not None else '—',
+         'Baseline finish - Forecast finish' + (' · ' + delay_note if delay_note else '')],
         ['Baseline finish' + ax, _fmt_date(result.get('baseline_finish')), ''],
         ['Planned %' + tag + ax, _pct2(src.get('planned_pct')), ''],
         ['Actual %' + tag, _pct2(src.get('actual_pct')), ''],
-        ['Planned value' + ax, _num(src.get('pv')), 'EGP'],
-        ['Earned value', _num(src.get('ev')), 'EGP'],
+        ['Planned value' + ax, _round2(src.get('pv')) if src.get('pv') is not None else '—', ''],
+        ['Earned value', _round2(src.get('ev')) if src.get('ev') is not None else '—', ''],
     ]
     u = (result.get('uncosted') or {}).get('summary')
     if u:
         rows.append(['Execution - by count' + ax, '%s%% actual till cut-off date · %s%% planned till cut-off date' % (u.get('actual_pct'), u.get('planned_pct')),
                      '%s activities, milestones excluded' % u.get('n')])
     note = ('Taken from the %s cost-loaded activities only (of %s), each weighted by its budget as P6 weights it. '
-            'Activities with no cost - Engineering, Procurement - are not included. SPI = Actual %% / Planned %%.'
+            'Activities with no cost - Engineering, Procurement - are not included. SPI %% = Earned value / Planned value x 100.'
             % (cl.get('activities'), cl.get('all_activities'))) if cl else \
            'This schedule carries no cost loading, so Planned % and Actual % are weighted by activity duration.'
     return {'title': 'Key Indicators', 'note': note, 'headers': ['Indicator', 'Value', 'Note'], 'rows': rows}
@@ -159,7 +163,10 @@ def _zero(v):
     return not (abs(v or 0) >= 0.00005)
 
 
-def _category_block(result, approx=False, group_key=None, hide_zero=False):
+NO_CODE = '(No code assigned)'
+
+
+def _category_block(result, approx=False, group_key=None, hide_zero=False, hide_no_code=False):
     """Progress by WBS / by a P6 activity code (owner comment 94) for the cost-loaded
     activities — the grouping picked on screen; else one row per WBS category."""
     groups = result.get('progress_groups') or [] if result.get('cost_loaded') else []
@@ -172,7 +179,8 @@ def _category_block(result, approx=False, group_key=None, hide_zero=False):
             'headers': [label, 'Activities', 'Planned % · approx' if approx else 'Planned %', 'Actual %', 'Budget'],
             'rows': [[r.get('name'), _num(r.get('activities')), _pct2(r.get('planned_pct')),
                       _pct2(r.get('actual_pct')), _num(r.get('bac'))] for r in group.get('rows') or []
-                     if not (hide_zero and _zero(r.get('planned_pct')) and _zero(r.get('actual_pct')))]
+                     if not (hide_zero and _zero(r.get('planned_pct')) and _zero(r.get('actual_pct')))
+                     and not (hide_no_code and r.get('name') == NO_CODE)]
                     or [['Every value has Planned 0 % and Actual 0 %.', '', '', '', '']],
         }
     cats = result.get('categories') or {}
@@ -218,6 +226,7 @@ def overview_excel(report):
     return [{
         'name': 'Project Overview',
         'blocks': [_summary_block(result, meta), _kpi_block(result, approx),
-                   _category_block(result, approx, report.get('progress_group'), bool(report.get('hide_zero')))],
+                   _category_block(result, approx, report.get('progress_group'), bool(report.get('hide_zero')),
+                                   bool(report.get('hide_no_code')))],
         'col_widths': {0: 30, 1: 20, 2: 18, 3: 14, 4: 18},
     }]

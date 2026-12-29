@@ -71,7 +71,7 @@ def test_period_compare_end_to_end(test_server, tmp_path):
     assert 0 <= s['actual_now'] <= 100 and 0 <= s['forecast_at_now'] <= 100
     # SPI trend flows end-to-end (both cutoffs have planned work), variance = curr − prev
     assert s['prev_spi'] is not None and s['curr_spi'] is not None
-    assert s['spi_variance'] == round(s['curr_spi'] - s['prev_spi'], 2)
+    assert s['spi_variance'] == round(s['curr_spi'] - s['prev_spi'], 4)   # 4 dp -> % to 2 dp
     # Critical-path timeline (Option A): the driving path from a REAL parse carries the ISO
     # dates the timeline places on its axis — and they survive the JSON round-trip (strings,
     # not datetimes). Then the real report renders the timeline without error.

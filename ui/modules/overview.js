@@ -4,7 +4,7 @@
 // hierarchy on a calendar — the user picks a main branch (e.g. Engineering /
 // Construction) and every WBS beneath it is shown, expanded to the level that
 // holds activities, with weighted planned/actual % and a start→finish bar.
-import { fmtEGP, fmtDate, dateText } from './format.js';
+import { fmtEGP, fmtMoney, fmtSPI, fmtDate, dateText } from './format.js';
 import { state } from './state.js';
 import { baselineApprox, baselineApproxLine } from './baseline.js';
 import { reportNameField, onReportName } from './reportname.js';
@@ -28,6 +28,10 @@ export function overviewGroupKey() { return ovGroupKey; }
 const OV_HIDE0_KEY = 'p6evm_ov_hide0';
 let ovHideZero = null;             // hide the values whose Planned % and Actual % are both 0
 export function overviewHideZero() { return !!ovHideZero; }
+const OV_HIDENC_KEY = 'p6evm_ov_hidenc';
+let ovHideNoCode = null;           // hide the '(No code assigned)' value of an activity-code grouping
+export function overviewHideNoCode() { return !!ovHideNoCode; }
+const NO_CODE = '(No code assigned)';
 const isZero = (v) => !(Math.abs(v || 0) >= 0.00005);          // shows as 0.00 %
 // One histogram pair: a Planned column and an Actual column side by side, value on top.
 const histGroup = (name, n, planned, actual, extra, ax) => {
@@ -351,6 +355,20 @@ function executionPanel(result, m, cutoffText) {
   return `<div class="uc-panel"><div class="uc-titlerow"><div><h3>${title}</h3><p class="uc-sub">${escapeHtml(m.name)} — Progress Planned VS Actual</p></div>${badge}</div>${main ? main.body : ''}${explain}${msSection}</div>`;
 }
 
+// Delay (Calendar days) = Baseline finish - Forecast finish (Decision 013). The import stores it as
+// delay_calendar_days; a project saved before this rule is measured from the two dates (by day,
+// read from their digits so no time-zone shift).
+export function overviewDelayDays(result) {
+  if (!result) return null;
+  if (result.delay_calendar_days != null) return result.delay_calendar_days;
+  const day = (s) => {
+    const m = /^(\d{4})-(\d{2})-(\d{2})/.exec(String(s || ''));
+    return m ? Date.UTC(+m[1], +m[2] - 1, +m[3]) : NaN;
+  };
+  const d = Math.round((day(result.baseline_finish) - day(result.expected_finish)) / 86400000);
+  return Number.isNaN(d) ? null : d;
+}
+
 export function renderOverview(result) {
   const el = document.getElementById('overview-body');
   _ovPrint = null;
@@ -364,16 +382,12 @@ export function renderOverview(result) {
   const actualPct = cl ? cl.actual_pct : result.overall_actual_pct;
   const pv = cl ? cl.pv : result.pv, ev = cl ? cl.ev : result.ev;
   const spiVal = cl ? cl.spi : result.spi;
-  const spi = spiVal != null ? spiVal.toFixed(2) : '—';
-  // Delay in working days from the finish-milestone float; when the schedule
-  // carries no milestone float, fall back to forecast-finish minus baseline-finish.
-  let delayDays = result.delay_days;
-  if (delayDays == null && result.expected_finish && result.baseline_finish) {
-    const d = Math.round((new Date(result.expected_finish) - new Date(result.baseline_finish)) / 86400000);
-    if (!Number.isNaN(d)) delayDays = d;
-  }
-  const delay = delayDays != null ? `${delayDays} d` : '—';
-  const delayCls = delayDays > 0 ? 'bad' : (delayDays < 0 ? 'good' : '');
+  const spi = fmtSPI(spiVal);                                       // SPI as a % (Decision 013)
+  // Delay (Calendar days) = Baseline finish - Forecast finish (Decision 013): the sign is what the
+  // subtraction gives, so a late project reads negative - the same rule as the WBS screen column.
+  const delayDays = overviewDelayDays(result);
+  const delay = delayDays != null ? `${delayDays}` : '—';
+  const delayCls = delayDays < 0 ? 'bad' : (delayDays > 0 ? 'good' : '');
   // No baseline in the file and none attached: the update's own Planned dates stand in, so every
   // baseline-derived value is marked '· approx' + one 'Baseline:' line (printed too — R2).
   const approx = baselineApprox(result, state.currentXmlPath);
@@ -389,28 +403,33 @@ export function renderOverview(result) {
   const allRows = group
     ? group.rows.map((r) => ({ name: r.name, n: r.activities, planned: r.planned_pct, actual: r.actual_pct, extra: '' }))
     : cats.map(([name, c]) => ({ name, n: c.activity_count, planned: c.planned_pct, actual: c.actual_pct, extra: c.overridden ? ' · manual override' : '' }));
+  if (ovHideNoCode == null) { try { ovHideNoCode = localStorage.getItem(OV_HIDENC_KEY) === '1'; } catch { ovHideNoCode = false; } }
+  const isCode = !!(group && group.key !== 'wbs');
+  const noCodeN = isCode ? allRows.filter((r) => r.name === NO_CODE).length : 0;
   const zeroN = allRows.filter((r) => isZero(r.planned) && isZero(r.actual)).length;
-  const shown = ovHideZero ? allRows.filter((r) => !(isZero(r.planned) && isZero(r.actual))) : allRows;
+  const shown = allRows
+    .filter((r) => !(ovHideZero && isZero(r.planned) && isZero(r.actual)))
+    .filter((r) => !(ovHideNoCode && isCode && r.name === NO_CODE));   // display only - totals unchanged
   const catRows = shown.map((r) => histGroup(r.name, r.n, r.planned, r.actual, r.extra, ax)).join('');
   const byLabel = group ? group.label : 'category';
 
   const basis = cl
-    ? `Planned %, Actual %, Planned value, Earned value and SPI are taken from the <b>${cl.activities}</b> cost-loaded activities only (of ${cl.all_activities}), each weighted by its budget as P6 weights it. Activities with no cost — Engineering, Procurement — are not included. SPI = Actual % ÷ Planned %.`
+    ? `Planned %, Actual %, Planned value, Earned value and SPI are taken from the <b>${cl.activities}</b> cost-loaded activities only (of ${cl.all_activities}), each weighted by its budget as P6 weights it. Activities with no cost — Engineering, Procurement — are not included. SPI % = Earned value ÷ Planned value × 100. Delay (Calendar days) = Baseline finish − Forecast finish, each the latest date of any activity.`
     : 'This schedule carries no cost loading, so Planned % and Actual % are weighted by activity duration instead of budget.';
   const kpisHtml = `<div class="ov-kpis">
       <div class="ov-kpi"><div class="k">Forecast finish</div><div class="v sm">${result.expected_finish ? fmtDate(result.expected_finish) : '—'}</div></div>
       <div class="ov-kpi"><div class="k">Baseline finish${ax}</div><div class="v sm">${result.baseline_finish ? fmtDate(result.baseline_finish) : '—'}</div></div>
       <div class="ov-kpi"><div class="k">SPI · schedule${ax}</div><div class="v ${spiVal != null && spiVal < 1 ? 'bad' : ''}">${spi}</div></div>
-      <div class="ov-kpi"><div class="k">Delay${ax}</div><div class="v ${delayCls}">${delay}</div></div>
+      <div class="ov-kpi"><div class="k">Delay (Calendar days)${ax}</div><div class="v ${delayCls}">${delay}</div></div>
       <div class="ov-kpi"><div class="k">Planned %${ax}</div><div class="v">${pct(plannedPct)}</div></div>
       <div class="ov-kpi"><div class="k">Actual %</div><div class="v">${pct(actualPct)}</div></div>
-      <div class="ov-kpi"><div class="k">Planned value${ax}</div><div class="v sm">${fmtEGP(pv)}</div></div>
-      <div class="ov-kpi"><div class="k">Earned value</div><div class="v sm">${fmtEGP(ev)}</div></div>
+      <div class="ov-kpi"><div class="k">Planned value${ax}</div><div class="v sm">${fmtMoney(pv)}</div></div>
+      <div class="ov-kpi"><div class="k">Earned value</div><div class="v sm">${fmtMoney(ev)}</div></div>
     </div><p class="ov-note ov-basis">${basis}</p>${blLine}`;
-  const legend = `<div class="ovh-legend"><span><i class="p"></i>Planned %${ax}</span><span><i class="a"></i>Actual %</span>${ovHideZero && zeroN ? `<span class="ovh-hid">${zeroN} with Planned 0 % and Actual 0 % hidden</span>` : ''}</div>`;
+  const legend = `<div class="ovh-legend"><span><i class="p"></i>Planned %${ax}</span><span><i class="a"></i>Actual %</span>${ovHideZero && zeroN ? `<span class="ovh-hid">${zeroN} with Planned 0 % and Actual 0 % hidden</span>` : ''}${ovHideNoCode && noCodeN ? `<span class="ovh-hid">${NO_CODE} hidden</span>` : ''}</div>`;
   const catsHtml = catRows
     ? `${legend}<div class="ovh" data-export="image">${catRows}</div>`
-    : `<p class="ov-empty">${allRows.length ? 'Every value has Planned 0 % and Actual 0 % — untick “Hide 0 %” to show them.' : 'No categories configured for this schedule.'}</p>`;
+    : `<p class="ov-empty">${allRows.length ? 'Every value is hidden by the ticked options — untick them to show the values.' : 'No categories configured for this schedule.'}</p>`;
 
   _ovPrint = [
     { key: 'kpis', label: 'Key indicators', html: kpisHtml },
@@ -430,13 +449,13 @@ export function renderOverview(result) {
           <span class="ov-chip">data date <b>${fmtDate(result.data_date)}</b></span>
           <span class="ov-chip"><b>${result.activity_count ?? '—'}</b> activities</span>
           ${cl ? `<span class="ov-chip"><b>${cl.activities}</b> cost-loaded</span>` : ''}
-          <span class="ov-chip"><b>${result.calendar_count ?? '—'}</b> calendars</span>
         </div>
       </div>
     </div>
     ${kpisHtml}
     <div class="ov-section-label">Progress by ${escapeHtml(byLabel)} ${picker}
-      <label class="ov-groupby ov-hide0"><input type="checkbox" id="ov-hide0"${ovHideZero ? ' checked' : ''}> Hide Planned 0 % and Actual 0 %${zeroN ? ` (${zeroN})` : ''}</label></div>
+      <label class="ov-groupby ov-hide0"><input type="checkbox" id="ov-hide0"${ovHideZero ? ' checked' : ''}> Hide Planned 0 % and Actual 0 %${zeroN ? ` (${zeroN})` : ''}</label>${isCode ? `
+      <label class="ov-groupby ov-hide0"><input type="checkbox" id="ov-hidenc"${ovHideNoCode ? ' checked' : ''}> Hide “${NO_CODE}”</label>` : ''}</div>
     ${catsHtml}
     <p class="ov-note">${group ? 'Pick <b>WBS</b> or any P6 <b>activity code</b> in “Show by” to see a Planned % column beside an Actual % column for each value of that code — cost-loaded activities only, weighted by budget. Tick “Hide Planned 0 % and Actual 0 %” to drop the values with no progress planned or achieved yet.' : 'A project summary from the imported update.'} Open a module from the navigator to drill in.</p>`;
 
@@ -444,6 +463,12 @@ export function renderOverview(result) {
   if (h0) h0.addEventListener('change', () => {
     ovHideZero = h0.checked;
     try { localStorage.setItem(OV_HIDE0_KEY, ovHideZero ? '1' : '0'); } catch { /* non-fatal */ }
+    renderOverview(result);
+  });
+  const hn = document.getElementById('ov-hidenc');
+  if (hn) hn.addEventListener('change', () => {
+    ovHideNoCode = hn.checked;
+    try { localStorage.setItem(OV_HIDENC_KEY, ovHideNoCode ? '1' : '0'); } catch { /* non-fatal */ }
     renderOverview(result);
   });
   const sel = document.getElementById('ov-group');

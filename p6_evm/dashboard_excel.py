@@ -47,8 +47,18 @@ def _fmt_date(iso):
     return parsed.strftime('%d-%b.%Y') if parsed else s[:11]
 
 
+def _spi_pct(v):
+    """SPI as a % number to 2 dp (Decision 013: 0.6416 -> 64.16); '—' when null."""
+    if v is None:
+        return '—'
+    try:
+        return round(float(v) * 100, 2)
+    except (TypeError, ValueError):
+        return '—'
+
+
 def _spi(v):
-    """SPI/CPI numeric to 2 dp (dashboard.js spiFmt → toFixed(2)); '—' when null."""
+    """CPI (and other ratios) numeric to 2 dp (dashboard.js spiFmt → toFixed(2)); '—' when null."""
     if v is None:
         return '—'
     try:
@@ -102,8 +112,8 @@ def _portfolio_blocks(portfolio):
         'rows': [
             ['Projects', len(portfolio)],
             ['Updates (total)', updates],
-            ['On track (SPI ≥ 1.00)', on_track],
-            ['Behind (SPI < 1.00)', behind],
+            ['On track (SPI ≥ 100%)', on_track],
+            ['Behind (SPI < 100%)', behind],
         ],
     }
 
@@ -115,7 +125,7 @@ def _portfolio_blocks(portfolio):
             _fmt_date(r.get('data_date')),
             int(r.get('snapshot_count') or 1),
             r.get('activity_count') if r.get('activity_count') is not None else '—',
-            _spi(spi),
+            _spi_pct(spi),
             _spi(r.get('cpi')),
             _delay(r.get('delay_days')),
             _pct(r.get('overall_planned_pct')),
@@ -128,7 +138,7 @@ def _portfolio_blocks(portfolio):
     table = {
         'title': 'Portfolio — latest update per project',
         'note': 'Numbers read from the saved database (no re-parse). % columns are of total scope.',
-        'headers': ['Project', 'Data date', 'Updates', 'Activities', 'SPI', 'CPI',
+        'headers': ['Project', 'Data date', 'Updates', 'Activities', 'SPI %', 'CPI',
                     'Delay (days)', 'Planned %', 'Actual %', 'Status'],
         'rows': rows,
     }
@@ -143,7 +153,7 @@ def _trend_blocks(active):
     for t in trend:
         rows.append([
             _fmt_date(t.get('data_date')),
-            _spi(t.get('spi')),
+            _spi_pct(t.get('spi')),
             _pct(t.get('overall_planned_pct')),
             _pct(t.get('overall_actual_pct')),
             _delay(t.get('delay_days')),
@@ -155,7 +165,7 @@ def _trend_blocks(active):
     return [{
         'title': f'Trend — {name}',
         'note': f'{n} update{"" if n == 1 else "s"} · week-over-week SPI, overall progress and finish delay.',
-        'headers': ['Data date', 'SPI', 'Planned %', 'Actual %', 'Delay (days)'],
+        'headers': ['Data date', 'SPI %', 'Planned %', 'Actual %', 'Delay (days)'],
         'rows': rows,
     }]
 

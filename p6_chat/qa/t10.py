@@ -108,7 +108,7 @@ def t10q00(F, role):
 
     top_gap = ranked[0].get('gap') if ranked else None
     return K.A(head, body, advice=advice,
-               evidence=[K.ev('EVM', 'Overall SPI', K.ratio(F.get('spi'))),
+               evidence=[K.ev('EVM', 'Overall SPI', K.spi(F.get('spi'))),
                          K.ev('EVM', 'Actual vs planned',
                               f"{K.pct(F.get('actual_pct'))} vs {K.pct(F.get('planned_pct'))}"),
                          K.ev('Update Analysis', 'Worst package (weighted)',

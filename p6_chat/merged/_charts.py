@@ -46,7 +46,7 @@ def c_kpis(F, N):
     items = []
     spi, d = _num(F.get('spi')), _num(F.get('delay_days'))
     if spi is not None:
-        items.append({'label': 'SPI', 'value': K.ratio(spi), 'hint': 'work done ÷ work planned',
+        items.append({'label': 'SPI', 'value': K.spi(spi), 'hint': 'work done ÷ work planned',
                       'tone': 'good' if spi >= 0.98 else ('warn' if spi >= 0.9 else 'bad')})
     a, p = _num(F.get('actual_pct')), _num(F.get('planned_pct'))
     if a is not None and p is not None:

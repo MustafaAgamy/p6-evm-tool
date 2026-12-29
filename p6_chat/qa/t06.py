@@ -478,7 +478,7 @@ def t06q04(F, role):
                        K.go_deeper('Update Analysis, Schedule Health Review', 'For the data-quality checks')],
                evidence=[K.ev('Data date', 'Cutoff', dd),
                          K.ev('Out-of-sequence', 'Activities', oos),
-                         K.ev('EVM', 'SPI', K.ratio(F.get('spi')))])
+                         K.ev('EVM', 'SPI', K.spi(F.get('spi')))])
 
 
 def t06q05(F, role):

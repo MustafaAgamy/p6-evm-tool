@@ -745,7 +745,7 @@ def build(F, N, role):
         story = ((f"The actual story on this file is already stark. The forecast is {fc} against a {bl} baseline. "
                   if fc and bl else '')
                  + (f"Earned value is {_m(F.get('ev'))} against {_m(F.get('pv'))} planned ({K.pct(F.get('actual_pct'))} "
-                    f"done vs {K.pct(F.get('planned_pct'))}, SPI {K.ratio(F.get('spi'))})" if F.get('pv') and F.get('ev') else '')
+                    f"done vs {K.pct(F.get('planned_pct'))}, SPI {K.spi(F.get('spi'))})" if F.get('pv') and F.get('ev') else '')
                  + (f", and {top['code']} carries {round(top.get('pct_of_gap') or 0, 2)}% of that value gap" if top else '')
                  + ('. ' if F.get('pv') and F.get('ev') else ''))
     p11 = [(("" if behind else "There's no time claim to assemble on this update. If one becomes live, it works like this. ")
@@ -838,7 +838,7 @@ def build(F, N, role):
         K.ev('Driving path', f"{drv_n:,} activities" if drv_n else None),
         K.ev('Client items completed late', f"{len(late_done)} ({_rng([x['slip_wd'] for x in late_done])} wd, closed)" if late_done else None),
         K.ev('PV / EV', f"{_m(F.get('pv'))} / {_m(F.get('ev'))}" if F.get('pv') else None),
-        K.ev('SPI / CPI', f"{K.ratio(F.get('spi'))} / {K.ratio(F.get('cpi'))}" + (' (cost from progress)' if F.get('cost_derived') else '')),
+        K.ev('SPI / CPI', f"{K.spi(F.get('spi'))} / {K.ratio(F.get('cpi'))}" + (' (cost from progress)' if F.get('cost_derived') else '')),
         K.ev('Notice', '28 days (FIDIC)'),
         K.ev('Method', 'Windows + TIA (MIP 3.3 / 3.7)'),
     ]

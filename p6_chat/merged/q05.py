@@ -100,8 +100,8 @@ def build(F, N, role):
                      "test any change in the What-if before you make it.")
     else:
         head_line = ("There's no delay to recover: "
-                     + (f"the finish has about {K.wd(d)} of float to completion (SPI {K.ratio(spi)})" if d < 0 else
-                        f"the finish is on its date (SPI {K.ratio(spi)})")
+                     + (f"the finish has about {K.wd(d)} of float to completion (SPI {K.spi(spi)})" if d < 0 else
+                        f"the finish is on its date (SPI {K.spi(spi)})")
                      + ". Protect that float, and test any change in the What-if before you make it.")
     pills = ([K.pill(f"recover {round(d)} wd" + (f" → {base}" if base else ''), 'danger'),
               K.pill(f"work the {trunk}", 'warning') if nok else None,
@@ -125,9 +125,9 @@ def build(F, N, role):
               + ((" and" if nok else f" {n0(neg)}") + (f" {n0(neg)}" if nok else '') + f" activities ({p1(neg_pct)}%) sit on "
                  f"negative float, so this isn't one late activity: {_share(neg_pct)} of the network is behind its dates."
                  if neg is not None else ('.' if nok else ''))
-              + (f" The pace hasn't turned either. SPI {K.ratio(spi)} means you're earning about {_frac(spi)} of the planned "
+              + (f" The pace hasn't turned either. SPI {K.spi(spi)} means you're earning about {_frac(spi)} of the planned "
                  f"work ({K.pct(F.get('actual_pct'))} done against {K.pct(F.get('planned_pct'))} planned)." if spi is not None and spi < 1 else
-                 (f" SPI is {K.ratio(spi)}, so the pace itself is at or above plan — the slip sits on the chain, not in the "
+                 (f" SPI is {K.spi(spi)}, so the pace itself is at or above plan — the slip sits on the chain, not in the "
                   "overall rate." if spi is not None else ''))
               + (f" Since the previous update the gap moved from {K.signed(tr['prev_delay'])} to {K.signed(d)}, so re-measure "
                  "it at every update (Update vs Update)." if has_trend else
@@ -151,7 +151,7 @@ def build(F, N, role):
         s_gap = K.sec('The gap to erase',
                       "**There's nothing to erase: " + (K.delay_phrase(F).replace('**', '') if d is not None else
                                                          "the stored numbers carry no finish slip") + '.**',
-                      (f"SPI is {K.ratio(spi)} ({K.pct(F.get('actual_pct'))} done against {K.pct(F.get('planned_pct'))} planned). "
+                      (f"SPI is {K.spi(spi)} ({K.pct(F.get('actual_pct'))} done against {K.pct(F.get('planned_pct'))} planned). "
                        if spi is not None else '')
                       + ("Recovery thinking here is about keeping the float: "
                          + (f"**{drv['name']}** is the one line behind plan ({drv['actual']}% vs {drv['planned']}%, "
@@ -585,7 +585,7 @@ def build(F, N, role):
         K.ev('Late client inputs', f"{len(cl_late)} of {len(cl_open)} · {fl(min(x['slip_wd'] for x in cl_late))} to "
                                    f"{fl(max(x['slip_wd'] for x in cl_late))} wd") if nok and cl_late else None,
         K.ev('Neg float', f"{n0(neg)} ({p1(neg_pct)}%)") if neg is not None else None,
-        K.ev('SPI / CPI', f"{K.ratio(spi)} / {K.ratio(cpi)}" + (' (AC derived)' if F.get('cost_derived') else '')),
+        K.ev('SPI / CPI', f"{K.spi(spi)} / {K.ratio(cpi)}" + (' (AC derived)' if F.get('cost_derived') else '')),
         K.ev('Value gap', f"{top['code']} {p1(top.get('pct_of_gap'))}%") if top else None,
         K.ev('Labour loading', 'not in the file read'),
         K.ev('Exact gain', 'What-if P6 F9'),

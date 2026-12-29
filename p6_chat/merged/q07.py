@@ -259,7 +259,7 @@ def build(F, N, role):
                         f"({len(seen)} chain activities, milestones and client inputs checked)")
     else:
         thinking.append("Tried to re-read the P6 file — not available, so answered from the stored numbers "
-                        f"(SPI {K.ratio(F.get('spi'))}, {_pos(F.get('delay_days'))})")
+                        f"(SPI {K.spi(F.get('spi'))}, {_pos(F.get('delay_days'))})")
     if chain:
         thinking.append(f"Traced the {chain_n}-activity finish chain: {_sg(head_slip)} wd at its head, "
                         f"{_sg(fin_slip)} at the finish — " + ('a late start carried forward, not a stretch' if late_start
@@ -285,9 +285,9 @@ def build(F, N, role):
                    f"({_sg(fin_slip)} wd). Whether anything was re-planned or gamed between baseline revisions needs "
                    "both revision files side by side.")
     elif d is not None:
-        verdict = ((f"A real slip on this update: the finish is about {K.wd(d)} behind (SPI {K.ratio(F.get('spi'))})." if behind
-                    else f"Ahead on this update: about {K.wd(d)} of float to the finish (SPI {K.ratio(F.get('spi'))})." if ahead
-                    else f"On the planned finish on this update (SPI {K.ratio(F.get('spi'))}).")
+        verdict = ((f"A real slip on this update: the finish is about {K.wd(d)} behind (SPI {K.spi(F.get('spi'))})." if behind
+                    else f"Ahead on this update: about {K.wd(d)} of float to the finish (SPI {K.spi(F.get('spi'))})." if ahead
+                    else f"On the planned finish on this update (SPI {K.spi(F.get('spi'))}).")
                    + " What changed between baseline revisions, and whether any of it was gamed, needs both revision "
                      "files side by side; this snapshot alone can't show a revision diff.")
     else:
@@ -306,7 +306,7 @@ def build(F, N, role):
              (K.pill(f"client input {_sg(sl_in[0])} wd late", 'warning') if sl_in else None),
              K.pill(f"CPLI {K.ratio(cpli)} vs {K.ratio(tgt)}", 'danger' if cpli < tgt else 'success') if cpli is not None else None,
              K.pill(f"lags {_pc(lag_pct)} · {_i(lag_crit)} on critical path", 'warning') if (lagged and (_num(lag_pct) or 0) > 5) else None,
-             K.pill(f"SPI {K.ratio(F.get('spi'))} · {K.pct(F.get('actual_pct'))} vs {K.pct(F.get('planned_pct'))}",
+             K.pill(f"SPI {K.spi(F.get('spi'))} · {K.pct(F.get('actual_pct'))} vs {K.pct(F.get('planned_pct'))}",
                     'danger' if (F.get('spi') or 1) < 0.9 else ('warning' if (F.get('spi') or 1) < 1 else 'success'))
              if not nok else None,
              K.pill('revision-to-revision diff needs both baselines', 'accent')]
@@ -349,7 +349,7 @@ def build(F, N, role):
         s1 = K.sec('The headline — the one line to lead with', lead, p2, p3)
     else:
         s1 = K.sec('The headline — the one line to lead with',
-                   (f"**Lead with this: the finish is {K.delay_phrase(F).replace('**', '')}, with SPI {K.ratio(F.get('spi'))} "
+                   (f"**Lead with this: the finish is {K.delay_phrase(F).replace('**', '')}, with SPI {K.spi(F.get('spi'))} "
                     f"({K.pct(F.get('actual_pct'))} earned against {K.pct(F.get('planned_pct'))} planned).**"
                     if d is not None else "**The finish slip can't be read from this file.**"),
                    K.network_note(N),
@@ -759,7 +759,7 @@ def build(F, N, role):
 
     # ── 11. honest by F9? ───────────────────────────────────────────────────────
     h = []
-    spi_s = f"SPI is {K.ratio(F.get('spi'))} ({K.pct(F.get('actual_pct'))} earned against {K.pct(F.get('planned_pct'))} planned)"
+    spi_s = f"SPI is {K.spi(F.get('spi'))} ({K.pct(F.get('actual_pct'))} earned against {K.pct(F.get('planned_pct'))} planned)"
     if behind:
         h.append(f"From this update: yes, it reads as genuinely behind and reported as such. {spi_s} and the finish sits "
                  f"{_i(d)} wd past {bl or 'its baseline'}."
@@ -819,7 +819,7 @@ def build(F, N, role):
          + (f" The slip starts at {_nmc(head)} ({head.get('pct')}%, due {head.get('baseline_finish')})"
             + (f" and carries through {_join([f for f, _ in fronts[1:]])}." if len(fronts) > 1 else '.') if head else ''))
         if (nok and fin and bl and fc) else
-        (f"Lead the report with the position: {_pos(d)} against the baseline finish, SPI {K.ratio(F.get('spi'))}."
+        (f"Lead the report with the position: {_pos(d)} against the baseline finish, SPI {K.spi(F.get('spi'))}."
          if d is not None else ''),
         "Load the previous baseline revision beside this update in Baseline Revision Comparison. That gives the true "
         "revision-to-revision headline plus the scope, WBS and calendar buckets this one file can't give.",
@@ -865,7 +865,7 @@ def build(F, N, role):
                 K.ev('OOS / dangling / open ends', f"{_i(oos)} ({_i(crit_oos)} critical) / {_i(dang)} / {_i(oe)}"
                      if oos is not None else None),
                 K.ev('Activities', _i(acts) if acts else None),
-                K.ev('SPI', f"{K.ratio(F.get('spi'))} ({K.pct(F.get('actual_pct'))} vs {K.pct(F.get('planned_pct'))})"),
+                K.ev('SPI', f"{K.spi(F.get('spi'))} ({K.pct(F.get('actual_pct'))} vs {K.pct(F.get('planned_pct'))})"),
                 K.ev('Revision diff', 'needs both baselines (match on ObjectId)')]
     a = K.A2(verdict, [s1, s2, s3, s4, s5, s6, s7, s8, s9, s10, s11], pills=pills, measured=measured, actions=actions,
              evidence=evidence,

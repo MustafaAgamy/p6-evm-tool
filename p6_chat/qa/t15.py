@@ -250,7 +250,7 @@ def t15q03(F, role):
     return K.A(head, body, advice=advice,
                evidence=[K.ev('EVM', 'Finish position', _delay_chip(F)),
                          K.ev('Forecast', 'Finish', F.get('forecast_finish')),
-                         K.ev('EVM', 'SPI', K.ratio(F.get('spi'))),
+                         K.ev('EVM', 'SPI', K.spi(F.get('spi'))),
                          _driver_chip(F)])
 
 
@@ -290,7 +290,7 @@ def t15q04(F, role):
     return K.A(head, body, advice=advice,
                evidence=[_driver_chip(F),
                          K.ev('EVM', 'Finish position', _delay_chip(F)),
-                         K.ev('EVM', 'SPI', K.ratio(F.get('spi')))])
+                         K.ev('EVM', 'SPI', K.spi(F.get('spi')))])
 
 
 def t15q05(F, role):

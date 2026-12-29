@@ -79,10 +79,10 @@ def _cpi_note(F):
     if cpi is None:
         return ("Cost performance isn't independently derivable in this file — and even where it is, in these "
                 f"schedules cost tracks percent-complete, so it won't stand in for a labour read. **SPI ≈ "
-                f"{K.ratio(F.get('spi'))}** is the signal that moves.")
+                f"{K.spi(F.get('spi'))}** is the signal that moves.")
     return ("On cost, read **CPI ≈ " + K.ratio(cpi) + "** carefully: in these schedules cost is **derived from "
             "percent-complete**, so CPI sits near 1.0 by construction and is *not* an independent labour-cost signal. "
-            f"Don't build a manpower story off it — **SPI ≈ {K.ratio(F.get('spi'))}** is the number that actually "
+            f"Don't build a manpower story off it — **SPI ≈ {K.spi(F.get('spi'))}** is the number that actually "
             "moves, and man-hours (where they're loaded) are the real labour read.")
 
 
@@ -161,7 +161,7 @@ def t09q00(F, role):
                        "one, not on top of it.",
                        "Quote the peak as man-hours plus your stated crew-size assumption — never as a raw headcount.",
                        K.go_deeper(GROUNDS['t09q00'], 'For the dated peak')],
-               evidence=[K.ev('EVM', 'SPI', K.ratio(F.get('spi'))),
+               evidence=[K.ev('EVM', 'SPI', K.spi(F.get('spi'))),
                          K.ev('EVM', 'Delay', _delay_chip(F)),
                          _driver_chip(F)])
 
@@ -202,7 +202,7 @@ def t09q01(F, role):
                        "Smooth by moving effort onto float-carrying fronts, not by inventing bodies on the critical "
                        "path.",
                        K.go_deeper(GROUNDS['t09q01'], 'To see the week-by-week curve')],
-               evidence=[K.ev('EVM', 'SPI', K.ratio(F.get('spi'))),
+               evidence=[K.ev('EVM', 'SPI', K.spi(F.get('spi'))),
                          K.ev('EVM', 'Delay', _delay_chip(F))])
 
 
@@ -236,7 +236,7 @@ def t09q02(F, role):
                        "figure from it.",
                        "Treat any package reading zero as *not loaded*, not as *no work* — the tool won't guess it.",
                        K.go_deeper(GROUNDS['t09q02'], 'For the loaded man-hour split')],
-               evidence=[K.ev('EVM', 'SPI', K.ratio(F.get('spi'))),
+               evidence=[K.ev('EVM', 'SPI', K.spi(F.get('spi'))),
                          K.ev('EVM', 'CPI (percent-derived)', K.ratio(F.get('cpi'))),
                          K.ev('EVM', 'Activities', F.get('activity_count'))])
 
@@ -278,7 +278,7 @@ def t09q03(F, role):
                        "duration it can't quantify.",
                        K.go_deeper(GROUNDS['t09q03'], 'For the implied-output check')],
                evidence=[_driver_chip(F),
-                         K.ev('EVM', 'SPI', K.ratio(F.get('spi'))),
+                         K.ev('EVM', 'SPI', K.spi(F.get('spi'))),
                          K.ev('EVM', 'Delay', _delay_chip(F))])
 
 
@@ -312,7 +312,7 @@ def t09q04(F, role):
                        "recovery are actually sourceable before banking them.",
                        "Confirm the tail tapers into commissioning so punch and handover aren't left under-manned.",
                        K.go_deeper(GROUNDS['t09q04'], 'For the manning profile')],
-               evidence=[K.ev('EVM', 'SPI', K.ratio(F.get('spi'))),
+               evidence=[K.ev('EVM', 'SPI', K.spi(F.get('spi'))),
                          K.ev('EVM', 'Delay', _delay_chip(F)),
                          _driver_chip(F)])
 
@@ -359,7 +359,7 @@ def t09q05(F, role):
                        "you resource-limited from logic-limited.",
                        "Spend the recovery on the lever the what-if proves out, not on the one that feels obvious.",
                        K.go_deeper(GROUNDS['t09q05'], 'To prove the lever')],
-               evidence=[K.ev('EVM', 'SPI', K.ratio(F.get('spi'))),
+               evidence=[K.ev('EVM', 'SPI', K.spi(F.get('spi'))),
                          K.ev('EVM', 'Delay', _delay_chip(F)),
                          K.ev('Out-of-sequence', 'Activities', F.get('oos_count'))])
 
@@ -394,7 +394,7 @@ def t09q06(F, role):
                        "Confirm the man-hours behind that front are real and sufficient before you promise a recovery "
                        "date.",
                        K.go_deeper(GROUNDS['t09q06'], 'For the attribution')],
-               evidence=[K.ev('EVM', 'SPI', K.ratio(F.get('spi'))),
+               evidence=[K.ev('EVM', 'SPI', K.spi(F.get('spi'))),
                          _driver_chip(F),
                          K.ev('Out-of-sequence', 'Activities', F.get('oos_count'))])
 
@@ -432,7 +432,7 @@ def t09q07(F, role):
                        K.go_deeper(GROUNDS['t09q07'], 'For the concurrency and the peak')],
                evidence=[K.ev('Critical Path Analyzer', 'Driving paths', dpc),
                          K.ev('Critical Path Analyzer', 'Critical activities', cc),
-                         K.ev('EVM', 'SPI', K.ratio(F.get('spi')))])
+                         K.ev('EVM', 'SPI', K.spi(F.get('spi')))])
 
 
 def t09q08(F, role):
@@ -470,7 +470,7 @@ def t09q08(F, role):
                        "the recovery differs.",
                        K.go_deeper(GROUNDS['t09q08'], 'For the assumed rates and their source')],
                evidence=[_driver_chip(F),
-                         K.ev('EVM', 'SPI', K.ratio(F.get('spi'))),
+                         K.ev('EVM', 'SPI', K.spi(F.get('spi'))),
                          K.ev('EVM', 'Delay', _delay_chip(F))])
 
 
@@ -503,7 +503,7 @@ def t09q09(F, role):
                        "Read the manpower change next to the finish-slip bridge to see whether the resequence actually "
                        "bought time.",
                        K.go_deeper(GROUNDS['t09q09'], 'To difference the two revisions')],
-               evidence=[K.ev('EVM', 'SPI', K.ratio(F.get('spi'))),
+               evidence=[K.ev('EVM', 'SPI', K.spi(F.get('spi'))),
                          K.ev('EVM', 'Delay', _delay_chip(F))])
 
 
@@ -536,7 +536,7 @@ def t09q10(F, role):
                        "Hold off promising a firm remaining-duration off quantities until Duration & Resource "
                        "Calculation ships.",
                        K.go_deeper(GROUNDS['t09q10'], 'For the interim estimate')],
-               evidence=[K.ev('EVM', 'SPI', K.ratio(F.get('spi'))),
+               evidence=[K.ev('EVM', 'SPI', K.spi(F.get('spi'))),
                          K.ev('EVM', 'Delay', _delay_chip(F)),
                          _driver_chip(F)])
 
@@ -568,7 +568,7 @@ def t09q11(F, role):
                        "doesn't enforce a cap.",
                        "Flag over-allocation detection + resource leveling as the feature this needs — it isn't built "
                        "yet."],
-               evidence=[K.ev('EVM', 'SPI', K.ratio(F.get('spi'))),
+               evidence=[K.ev('EVM', 'SPI', K.spi(F.get('spi'))),
                          K.ev('EVM', 'Delay', _delay_chip(F))])
 
 

@@ -5,6 +5,7 @@ Category Weights & Progress → optional PV-EV Gap by activity code →
 optional Engineering Progress. EVM only — never mixed with the audit modules.
 render_evm_report() returns HTML; the caller renders it to PDF via Chrome.
 """
+from utils import spi_text
 import html as _html
 import json
 from datetime import datetime
@@ -116,11 +117,11 @@ def _dashboard(result, meta):
     op = sum((c.get('weight') or 0) * (c.get('planned_pct') or 0) for c in cats.values())
     oa = sum((c.get('weight') or 0) * (c.get('actual_pct') or 0) for c in cats.values())
     tiles = [
-        _tile('SPI · Schedule', _pct(spi), status + ax, accent=color),
+        _tile('SPI · Schedule', spi_text(spi), status + ax, accent=color),
         _tile('Overall Planned %', f'{op * 100:.1f}%', 'weighted table' + ax),
         _tile('Overall Actual %', f'{oa * 100:.1f}%', 'weighted table'),
-        _tile('Planned Value', _egp(result.get('pv')), 'EGP' + ax),
-        _tile('Earned Value', _egp(result.get('ev')), 'EGP'),
+        _tile('Planned Value', _egp(result.get('pv')), ax.lstrip(' ·')),
+        _tile('Earned Value', _egp(result.get('ev')), ''),
         _tile('Actual Cost', _egp(meta.get('actual_cost', result.get('ac'))),
               'entered' if meta.get('actual_cost') is not None else 'from P6'),
         _tile('CPI · Cost', _pct(cpi), 'auto from Actual Cost'),
@@ -145,7 +146,7 @@ def _pv_ev_bar(result):
     return _part('value.chart', 'Planned Value vs Earned Value — bar chart',
                  row('Planned Value (PV)', pv, report_theme.var('rpt-series-1'))
                  + row('Earned Value (EV)', ev, report_theme.var('rpt-series-2')),
-                 export='image', headers=['Measure', 'Value (EGP)'],
+                 export='image', headers=['Measure', 'Value'],
                  rows=[['Planned Value (PV)', round(pv, 2)], ['Earned Value (EV)', round(ev, 2)]])
 
 
@@ -244,7 +245,7 @@ def _gap_section(gap):
     return (
         f'<h2 class="sec">PV vs EV Gap Analysis — by {_esc(gap.get("dimension", ""))}</h2>'
         + _part('gap.table', 'PV vs EV gap table', (
-            f'<p class="note">Total gap (PV − EV) = {_gap_val(gap.get("total_gap"), _egp)} EGP, showing where the slippage concentrates.</p>'
+            f'<p class="note">Total gap (PV − EV) = {_gap_val(gap.get("total_gap"), _egp)}, showing where the slippage concentrates.</p>'
             '<table><thead><tr><th>Group</th><th class="num">PV</th><th class="num">EV</th>'
             '<th class="num">Gap</th><th class="num">% of Gap</th></tr></thead>'
             f'<tbody>{"".join(rows)}</tbody></table>')))

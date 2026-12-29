@@ -10,7 +10,7 @@
 // All numbers come from the server (metrics.compute), so they match the EVM tab.
 import { state }      from './state.js';
 import { showError }  from './render.js';
-import { escapeHtml } from './format.js';
+import { escapeHtml, fmtSPI } from './format.js';
 import { revealStage } from './featurereveal.js';
 import { getSavedMode } from './appearance.js';
 import { showReportPreview } from './preview.js';
@@ -397,7 +397,7 @@ function _scopeRender(s) {
   const tile = (t, v) => `<div class="ua-k5"><div class="t">${t}</div><div class="v">${v}</div></div>`;
   const strip = `<div class="ua-strip">${tile('Cost', _m(s.total))}${tile('Planned Value', _m(pv))}${tile('Earned Value', _m(ev))}`
     + tile('EV − PV', `<span class="${d < 0 ? 'ua-bad' : 'ua-good'}">${d < 0 ? '−' : '+'}${_m(Math.abs(d))}</span>`)
-    + tile('SPI', pv ? (ev / pv).toFixed(2) : '—') + `</div>`;
+    + tile('SPI', pv ? fmtSPI(ev / pv) : '—') + `</div>`;
   const body = rows.map(r => {
     const dd = (r.ev || 0) - (r.pv || 0);
     const col = dd >= 0 ? C.actual : ((r.pv && dd / r.pv > -0.1) ? '#d68a1c' : '#c0392b');

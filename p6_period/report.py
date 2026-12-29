@@ -6,6 +6,7 @@ Slice 1: dashboard summary + activity % variance + period S-curve. Later slices 
 in critical-path movement, what-moved buckets, the conclusion and the milestone trend.
 """
 from p6_compare.model import MatchedSchedules
+from utils import spi_text
 from p6_period.progress import activity_progress, period_summary, progress_by_code
 from p6_period.scurve import period_scurve
 from p6_period.movement import (critical_movement, critical_summary, buckets, milestone_drift,
@@ -79,7 +80,7 @@ def _project_conclusion(summary, crit, recovery=None):
 
     bits, worse = [], False
     if s['spi_variance'] is not None and s['curr_spi'] is not None:
-        bits.append(f"SPI {s['prev_spi']} → {s['curr_spi']}")
+        bits.append(f"SPI {spi_text(s['prev_spi'])} → {spi_text(s['curr_spi'])}")
         worse = worse or s['spi_variance'] < 0
     if s['delay_change'] is not None and s['delay_prev'] is not None:
         bits.append(f"delay {s['delay_prev']} → {s['delay_now']} wd")
@@ -130,9 +131,9 @@ def _verdict(summary, recovery):
         ach = s.get('forecast_achievement')
         bits.append(f'earned {_sign_pct(earned)}' + (f' ({round(ach * 100)}% of plan)' if ach is not None else ''))
     if spv is not None:
-        # the CHANGE in SPI, as a whole percentage like the screen's SPI (99%) — 'SPI 0.0' read as
-        # if the SPI itself were zero (final P6 test, comment 5)
-        bits.append(f'SPI change {"+" if spv > 0 else ""}{round(spv * 100)}%')
+        # the CHANGE in SPI in percentage points, like the screen's SPI % (Decision 013) — 'SPI 0.0'
+        # read as if the SPI itself were zero (final P6 test, comment 5)
+        bits.append(f'SPI change {"+" if spv > 0 else ""}{spv * 100:.2f}%')
     if slip:
         bits.append(f'finish {"slipped" if slip > 0 else "pulled in"} {abs(slip)} d')
     return {'level': level, 'headline': head, 'detail': ('; '.join(bits) + '.' if bits else '')}

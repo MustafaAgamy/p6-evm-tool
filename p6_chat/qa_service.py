@@ -22,7 +22,7 @@ def _fallback(F, question_id):
     body = [
         "I don't have a purpose-built read for that exact question yet, but here's where the "
         "project stands so you're not left empty-handed:",
-        (f"SPI ≈ {K.ratio(spi)} ({K.pct(F.get('pace_pct'))} of the planned rate); the finish is "
+        (f"SPI ≈ {K.spi(spi)} ({K.pct(F.get('pace_pct'))} of the planned rate); the finish is "
          f"{K.delay_phrase(F)}." if spi is not None else "Load a schedule and I'll ground this."),
     ]
     dl = K.driver_line(F)
@@ -32,7 +32,7 @@ def _fallback(F, question_id):
             'body': body,
             'advice': ["Pick a suggested question from the library — those are answered from your "
                        "schedule's own evidence."],
-            'evidence': [K.ev('EVM', 'SPI', K.ratio(spi)),
+            'evidence': [K.ev('EVM', 'SPI', K.spi(spi)),
                          K.ev('EVM', 'Delay', _signed_delay(F))]}
 
 
@@ -54,7 +54,7 @@ def _tool_answer(cap, F):
         return {'headline': "The time-impact read splits the slip into what's already happened, what today's pace adds, "
                             "and what weather adds.",
                 'body': [f"The finish is {pos}. The decomposition shows how much of that is locked in to date, how much "
-                         f"more comes if the current pace holds (SPI {K.ratio(F.get('spi'))}), and the weather allowance "
+                         f"more comes if the current pace holds (SPI {K.spi(F.get('spi'))}), and the weather allowance "
                          "for the site type — each in working days, with a likely and a worst-case finish.",
                          "For a claim, the prospective version is the fragnet: insert the delay event, re-run P6 F9, and "
                          "read the exact movement of the finish — that figure stands up; the decomposition explains it."],
@@ -67,7 +67,7 @@ def _tool_answer(cap, F):
                          "Aim every lever at the chain that sets the finish — nothing off it moves the date."],
                 'advice': ["Compare levers on the estimate, then F9 only the winning combination before you commit a date."]}
     return {'headline': "A one-page manager's briefing: the date, the front that owns the slip, and the decision needed.",
-            'body': [f"It leads with the position (finish {pos}, SPI {K.ratio(F.get('spi'))}), names the driving front, "
+            'body': [f"It leads with the position (finish {pos}, SPI {K.spi(F.get('spi'))}), names the driving front, "
                      "states the cost position honestly, and ends with the decision needed — with the planned-vs-earned "
                      "S-curve beside it. It exports to PDF or Word."],
             'advice': ["Send it before the progress meeting so the discussion starts from the recovery decision."]}

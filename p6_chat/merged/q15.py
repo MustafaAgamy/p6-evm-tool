@@ -290,9 +290,9 @@ def build(F, N, role):
     reasons = []
     if verdict_word == 'BEHIND':
         if spi is not None and spi < 0.9:
-            reasons.append('SPI is below 0.9')
+            reasons.append('SPI is below 90%')
         elif spi is not None and spi < 0.98:
-            reasons.append('SPI is below 0.98')
+            reasons.append('SPI is below 98%')
         if d is not None and d > 10:
             reasons.append('the delay is over 10 wd')
         elif d is not None and d > 0:
@@ -350,7 +350,7 @@ def build(F, N, role):
             h3 += " " + K.cost_note(F) + " Put that in the headline too — it is measured, not derived."
     elif ahead:
         h1 = (f"**Lead with the date. {Fname} is forecast for {ff or 'its date'}"
-              + (f" against {bf}" if bf else '') + f", about {abs(d)} working days ahead (SPI {K.ratio(spi)}). The "
+              + (f" against {bf}" if bf else '') + f", about {abs(d)} working days ahead (SPI {K.spi(spi)}). The "
               "message is protection, not recovery.**")
         sc = [f"We are about {wk} week{'s' if wk != 1 else ''} ahead of programme, earning {K.pct(ap)} against "
               f"{K.pct(pp)} planned."]
@@ -363,13 +363,13 @@ def build(F, N, role):
               "how you'll keep it. " + K.cost_note(F)
               + (" Cost is measured in this file, so it belongs in the headline." if not derived else ''))
     else:
-        h1 = f"**Lead with the date: {fname} is holding {ff or 'its date'} (SPI {K.ratio(spi)}).**"
+        h1 = f"**Lead with the date: {fname} is holding {ff or 'its date'} (SPI {K.spi(spi)}).**"
         h2 = '"We are on programme. ' + (f"The line to watch is {drv['name']}." if drv else '') + '"'
         h3 = K.cost_note(F)
     s_head = K.sec('The headline message — lead with this', h1, h2, h3)
 
     # ── 2. one-page board / client summary ──────────────────────────────────────
-    rows = [['Progress', f"{K.pct(ap)} earned vs {K.pct(pp)} planned (SPI {K.ratio(spi)})"]]
+    rows = [['Progress', f"{K.pct(ap)} earned vs {K.pct(pp)} planned (SPI {K.spi(spi)})"]]
     if ff:
         rows.append(['Finish', f"{Fname_id}: " + (f"baseline {bf} → " if bf else '') + f"forecast {ff}"
                      + (f", {_sg(d)} wd (~{wk} weeks)" if d else '') + (f", total float {_sg(ftf)}" if ftf is not None else '')])
@@ -424,12 +424,12 @@ def build(F, N, role):
              "same live figures, so the page can't drift away from the KPIs."
              + (" Keep the cause row as 'where it sits': one snapshot can't show how much of the delay is the "
                 "employer's and how much is the contractor's." if behind else '')))
-    thinking.append(f"Composed the board summary from the {dd_s} snapshot: SPI {K.ratio(spi)}, "
+    thinking.append(f"Composed the board summary from the {dd_s} snapshot: SPI {K.spi(spi)}, "
                     f"{K.pct(ap)} vs {K.pct(pp)}" + (f", {signed}" if signed else ''))
 
     # ── 3. monthly narrative ────────────────────────────────────────────────────
     nv = [f"As at the {dd_s} data date, the project is {K.pct(ap)} complete against a planned {K.pct(pp)} "
-          f"(SPI {K.ratio(spi)})."]
+          f"(SPI {K.spi(spi)})."]
     if ff and d is not None:
         if behind:
             nv.append(f"{Fname_id} is forecast for {ff}" + (f" against the {bf} baseline" if bf else '')
@@ -526,7 +526,7 @@ def build(F, N, role):
     if behind and drv and t1:
         b1 += f" On this file every chart points the same way, at {drv['name']} feeding the {t1_name} chain."
     b1 += '**'
-    tiles = [f"SPI {K.ratio(spi)}", f"CPI {K.ratio(cpi)}", f"{K.pct(ap)} complete against {K.pct(pp)}",
+    tiles = [f"SPI {K.spi(spi)}", f"CPI {K.ratio(cpi)}", f"{K.pct(ap)} complete against {K.pct(pp)}",
              f"delay {_sg(d)} wd" if d is not None else 'delay —', f"EV {_m(ev_)}", f"PV {_m(pv)}"]
     b2 = ("Ask for the professional dashboard and you get a single executive board built from the imported file. At "
           f"the top is the health verdict: {verdict_word}, because {_join(reasons)}. Next come six tiles: "
@@ -551,7 +551,7 @@ def build(F, N, role):
     ds = sorted(F.get('disciplines') or [], key=lambda x: -(x.get('weight') or 0))
     crow = [['Cost-loading S-curve', f"Planned {K.pct(pp)}" + (f" (PV {_m(pv)})" if pv else '') + f" vs earned {K.pct(ap)}"
              + (f" (EV {_m(ev_)})" if ev_ else '') + f" at {dd_s}" + (f"; forecast leg to {ff}" if ff else '')],
-            ['SPI / CPI gauges', f"SPI {K.ratio(spi)} {zone(spi)}. "
+            ['SPI / CPI gauges', f"SPI {K.spi(spi)} {zone(spi)}. "
              + (f"CPI {K.ratio(cpi)} on the line, but only by construction (AC = EV)" if derived else
                 f"CPI {K.ratio(cpi)} {zone(cpi)}")],
             ['Time-status bar', (f"{bf} → {ff}" if (bf and ff) else (ff or '—'))
@@ -805,7 +805,7 @@ def build(F, N, role):
     # ── 12. good news ───────────────────────────────────────────────────────────
     gn = []
     if ahead:
-        gn.append(f"The date itself: {fname} is forecast {abs(d)} wd ahead of its {bf_sp}baseline, with SPI {K.ratio(spi)}.")
+        gn.append(f"The date itself: {fname} is forecast {abs(d)} wd ahead of its {bf_sp}baseline, with SPI {K.spi(spi)}.")
     done = [x for x in (F.get('disciplines') or []) if (x.get('actual') or 0) >= 99.5 and (x.get('planned') or 0) >= 99.5]
     if done:
         g = (f"{_join([x['name'] for x in done])} {'are' if len(done) > 1 else 'is'} finished: "
@@ -853,7 +853,7 @@ def build(F, N, role):
     # ── 13. RAG ─────────────────────────────────────────────────────────────────
     def rag_spi(v):
         return None if v is None else ('RED' if v < 0.9 else ('AMBER' if v < 0.98 else 'GREEN'))
-    rr = [['Schedule (SPI)', f"{K.ratio(spi)} · {K.pct(ap)} vs {K.pct(pp)}", rag_spi(spi) or 'GREY: not measurable']]
+    rr = [['Schedule (SPI)', f"{K.spi(spi)} · {K.pct(ap)} vs {K.pct(pp)}", rag_spi(spi) or 'GREY: not measurable']]
     if d is not None:
         rr.append(['Finish date', (f"{fid} " if fid else '') + (f"{bf} → " if bf else '') + f"{ff or '—'} · {_sg(d)} wd"
                    + (f" · float {_sg(ftf)}" if ftf is not None else ''),
@@ -895,7 +895,7 @@ def build(F, N, role):
     rr.append(['Resources', 'No resource loading in this read', 'GREY: not measurable'])
     reds = sum(1 for r in rr if r[2] == 'RED')
     rnote = ("The tool has no one-click RAG control yet. These colours are my read, set from the Schedule Health Review "
-             "grades and the EVM figures (SPI below 0.9 = red).")
+             "grades and the EVM figures (SPI below 90% = red).")
     if reds >= 2 and behind and t1:
         rnote += (f" The {_word(reds)} reds are not scattered: they are one delay seen {_word(reds)} ways, sitting on the "
                   f"{t1_name} chain" + (" and the client inputs." if late_open_neg else '.'))
@@ -930,7 +930,7 @@ def build(F, N, role):
     # ── pills / measured / actions / evidence ───────────────────────────────────
     pills = [K.pill(f"{_sg(d)} wd · ~{wk} weeks {'late' if behind else 'ahead'}", 'danger' if behind else 'success')
              if d else K.pill('On the planned finish', 'success'),
-             K.pill(f"SPI {K.ratio(spi)} · {K.pct(ap)} vs {K.pct(pp)}",
+             K.pill(f"SPI {K.spi(spi)} · {K.pct(ap)} vs {K.pct(pp)}",
                     'danger' if (spi or 1) < 0.9 else ('warning' if (spi or 1) < 0.98 else 'success')),
              K.pill(f"{vg_top['code']} = {round(vg_top.get('pct_of_gap') or 0, 2)}% of the value gap", 'warning')
              if vg_top else (K.pill(f"Driver: {drv['name']}", 'warning') if drv and behind else None),
@@ -1022,7 +1022,7 @@ def build(F, N, role):
     evidence = [K.ev('Data date', dd_s),
                 K.ev(fname_id if fid else 'Finish', ((f"{bf} → " if bf else '') + f"{ff} · {_sg(d)} wd"
                                                     + (f" · float {_sg(ftf)}" if ftf is not None else '')) if ff else None),
-                K.ev('SPI / progress', f"{K.ratio(spi)} · {K.pct(ap)} vs {K.pct(pp)}"),
+                K.ev('SPI / progress', f"{K.spi(spi)} · {K.pct(ap)} vs {K.pct(pp)}"),
                 K.ev('PV / EV / gap', f"{_m(pv)} / {_m(ev_)} / {_m((ev_ or 0) - (pv or 0))}" if (pv and ev_) else None),
                 K.ev('CPI', f"{K.ratio(cpi)} (AC = EV, not a cost signal)" if derived else K.ratio(cpi)),
                 K.ev(f"{vg_top['code']} share of gap" if vg_top else 'Value gap by code',
@@ -1066,10 +1066,10 @@ def build(F, N, role):
                 + (" Keep CPI out of it." if derived else f" {K.cost_note(F)}"))
     elif ahead:
         head = (f"Lead every report with the date: {fname}{fc_txt}" + (f" against {bf}" if bf else '')
-                + f", about {abs(d)} wd ahead (SPI {K.ratio(spi)}). The message is how the margin is protected. "
+                + f", about {abs(d)} wd ahead (SPI {K.spi(spi)}). The message is how the margin is protected. "
                 + K.cost_note(F))
     else:
-        head = f"Lead every report with the date: {fname} is on its planned finish (SPI {K.ratio(spi)}). " + K.cost_note(F)
+        head = f"Lead every report with the date: {fname} is on its planned finish (SPI {K.spi(spi)}). " + K.cost_note(F)
     thinking.insert(0, "Checked the finish milestone, SPI and the weighted driver"
                     + (f" ({drv['name']})" if drv else '') + " to set the headline message")
     if nok:

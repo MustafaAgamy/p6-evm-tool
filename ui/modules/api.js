@@ -7,7 +7,7 @@ import { CAL_SECTIONS, WEATHER_SECTIONS, hasWeatherResult, selectedCalendars } f
 import { lagExportFilter, dngLiveModule, wdLiveModule, LIVE_EXPORTS }                      from './audit.js';
 import { fmtDate, escapeHtml, dateText }                                   from './format.js';
 import { baselineApprox, baselineApproxLine }                    from './baseline.js';
-import { overviewGroupKey, overviewHideZero, wbsCriticalMode }   from './overview.js';
+import { overviewGroupKey, overviewHideZero, overviewHideNoCode, wbsCriticalMode } from './overview.js';
 import { ganttCodeColumn, ganttCodeFilter }                      from './gantt.js';
 
 async function apiFetch(path, options) {
@@ -782,6 +782,7 @@ export async function exportOverviewExcel() {
       body:    JSON.stringify({ report: { result: state.currentResult, meta: moduleMeta(),
         progress_group: overviewGroupKey(),       // the 'Show by' grouping picked on screen
         hide_zero: overviewHideZero(),            // 'Hide Planned 0 % and Actual 0 %' as ticked on screen
+        hide_no_code: overviewHideNoCode(),       // 'Hide (No code assigned)' as ticked on screen
         // '· approx' + the 'Baseline:' line exactly as the screen shows them (R2)
         baseline_approx: baselineApprox(state.currentResult, state.currentXmlPath),
         baseline_line: baselineApproxLine(state.currentResult, state.currentXmlPath) }, output_path: outputPath }),

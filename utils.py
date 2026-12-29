@@ -40,6 +40,29 @@ def date_text(v):
     return v
 
 
+def _num_or_none(v):
+    if v is None or isinstance(v, bool):
+        return None
+    try:
+        return float(v)
+    except (TypeError, ValueError):
+        return None
+
+
+def spi_text(v):
+    """SPI as a PERCENTAGE everywhere in the tool (Decision 013, Ibrahim 2026-12-29): EV / PV x 100
+    to 2 decimals - 0.6416 -> '64.16%'. '—' when there is no SPI."""
+    n = _num_or_none(v)
+    return '—' if n is None else f'{n * 100:.2f}%'
+
+
+def money_text(v):
+    """A money figure in full to 2 decimals with NO currency label (Decision 013: the currency in a
+    P6 file is not reliable - P6's base currency is 'US Dollar' even on EGP / Euro projects)."""
+    n = _num_or_none(v)
+    return '—' if n is None else f'{n:,.2f}'
+
+
 def parse_date_text(s):
     """Read a date written as 03-Dec.2026 — or in an older style (03-Dec-2026, 03 Dec 2026, ISO) —
     as a datetime. Raises ValueError like datetime.strptime when it is not a date."""

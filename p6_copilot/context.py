@@ -62,6 +62,7 @@ def build_context(result, audit=None, prev_delay=None):
         'behind': delay is not None and delay > 0,
         'ahead': delay is not None and delay < 0,
         'pace_pct': round(spi * 100) if spi is not None else None,   # SPI as "% of planned speed"
+        'spi': spi,
         'planned_pct': _pct(result.get('overall_planned_pct')),
         'actual_pct': _pct(result.get('overall_actual_pct')),
         'disciplines': disciplines,

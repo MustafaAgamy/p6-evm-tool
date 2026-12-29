@@ -6,6 +6,7 @@ text drives the on-screen view and (later) the PDF — no LLM, works fully offli
 Every value is guarded: missing metrics degrade to a shorter, still-correct sentence.
 """
 from datetime import datetime, date
+from utils import spi_text
 
 
 def _num(v):
@@ -88,14 +89,14 @@ def build_narrative(result):
     else:
         lead += '.'
     if spi is not None:
-        lead += f' The Schedule Performance Index (SPI) is {spi:.2f}.'
+        lead += f' The Schedule Performance Index (SPI) is {spi_text(spi)}.'
     summary = [lead]
 
     # ── Schedule performance ──
     sched = []
     if spi is not None:
         earned = ('more' if spi >= 1 else 'less')
-        sched.append(f'An SPI of {spi:.2f} means the project has earned {earned} value than planned '
+        sched.append(f'An SPI of {spi_text(spi)} means the project has earned {earned} value than planned '
                      f'for the time elapsed; it {sched_txt}.')
     if delay is not None:
         if delay > 0:

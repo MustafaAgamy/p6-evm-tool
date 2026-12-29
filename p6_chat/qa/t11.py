@@ -220,7 +220,7 @@ def t11q00(F, role):
         K.go_deeper(GROUNDS['t11q00']),
     ]
     return K.A(head, body, advice=advice,
-               evidence=[K.ev('EVM', 'SPI', K.ratio(F.get('spi'))),
+               evidence=[K.ev('EVM', 'SPI', K.spi(F.get('spi'))),
                          K.ev('EVM', 'Delay to completion', _delay_chip(F)),
                          K.ev('EVM', 'Commissioning progress',
                               (f"{comm.get('actual')}% vs {comm.get('planned')}% planned" if comm else None)),

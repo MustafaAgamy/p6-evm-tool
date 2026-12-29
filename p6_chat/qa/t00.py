@@ -49,7 +49,7 @@ def t00q00(F, role):
     return K.A(head, body,
                advice=["Lead the report with the schedule position and the single work front driving it.",
                        K.go_deeper('EVM', 'For the full breakdown')],
-               evidence=[K.ev('EVM', 'SPI', K.ratio(F.get('spi'))),
+               evidence=[K.ev('EVM', 'SPI', K.spi(F.get('spi'))),
                          K.ev('EVM', 'CPI', K.ratio(cpi)),
                          K.ev('EVM', 'Delay', _kit_delay(F))])
 
@@ -216,7 +216,7 @@ def t00q07(F, role):
             (f"Delay to completion moved from {K.wd(tr.get('prev_delay'))} to {K.wd(F.get('delay_days'))} "
              f"— {'a further ' + K.wd(delta) + ' lost' if (delta or 0) > 0 else ('a recovery of ' + K.wd(delta) if (delta or 0) < 0 else 'no change')} "
              "between the two updates."),
-            f"Pace this update is SPI ≈ {K.ratio(F.get('spi'))} ({K.pct(F.get('pace_pct'))} of plan).",
+            f"Pace this update is SPI ≈ {K.spi(F.get('spi'))} ({K.pct(F.get('pace_pct'))} of plan).",
         ]
         adv = [K.go_deeper('Update vs Update', 'For the full period-over-period movement')]
     else:
@@ -224,14 +224,14 @@ def t00q07(F, role):
         body = [
             "Update vs Update reads the SPI and forecast-finish movement between two snapshots — I won't invent a "
             "prior figure I don't have.",
-            (f"On this single snapshot: SPI ≈ {K.ratio(F.get('spi'))} with the finish {K.delay_phrase(F)}. "
+            (f"On this single snapshot: SPI ≈ {K.spi(F.get('spi'))} with the finish {K.delay_phrase(F)}. "
              + ("A hole this deep doesn't self-correct — without an intervention the next update almost certainly reads worse."
                 if (F.get('pace_pct') or 100) < 90 and (F.get('delay_days') or 0) > 0 else
                 "Load the previous update and I'll quantify the direction properly.")),
         ]
         adv = ["Load last month's update, then ask again — I'll quantify the direction to the day."]
     return K.A(head, body, advice=adv,
-               evidence=[K.ev('EVM', 'SPI now', K.ratio(F.get('spi'))),
+               evidence=[K.ev('EVM', 'SPI now', K.spi(F.get('spi'))),
                          K.ev('Trend', 'Delay now', _kit_delay(F))])
 
 
@@ -248,9 +248,9 @@ def t00q08(F, role):
                 f"**{dn}**, and recovery needs a decision this week.")
     elif d is not None and d <= 0:
         head = (f"One line: {F['project_name']} is holding its finish date "
-                f"(SPI ≈ {K.ratio(F.get('spi'))}) — keep the driving path protected.")
+                f"(SPI ≈ {K.spi(F.get('spi'))}) — keep the driving path protected.")
     else:
-        head = f"One line: {F['project_name']} is at SPI ≈ {K.ratio(F.get('spi'))}; the finish milestone needs confirming."
+        head = f"One line: {F['project_name']} is at SPI ≈ {K.spi(F.get('spi'))}; the finish milestone needs confirming."
     body = [
         "That's the message — a dated position, a single named cause, and a clear call to act.",
         (f"Cost is {K.cost_state(F)}, so keep the schedule story up front."
@@ -262,7 +262,7 @@ def t00q08(F, role):
     ]
     return K.A(head, body,
                advice=[K.go_deeper('Update Analysis', 'For the numbers behind the headline')],
-               evidence=[K.ev('EVM', 'Delay', _kit_delay(F)), K.ev('EVM', 'SPI', K.ratio(F.get('spi')))])
+               evidence=[K.ev('EVM', 'Delay', _kit_delay(F)), K.ev('EVM', 'SPI', K.spi(F.get('spi')))])
 
 
 def t00q09(F, role):

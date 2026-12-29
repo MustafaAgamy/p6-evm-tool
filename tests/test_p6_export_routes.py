@@ -55,7 +55,7 @@ def test_export_docx_route(test_server, tmp_path):
     assert r['ok'], r
     d = docx.Document(str(tmp_path / 'r.docx'))
     cells = ' '.join(c.text for t in d.tables for row in t.rows for c in row.cells)
-    assert 'Civil Works' in cells and 'MEP Works' in cells and '84%' in cells
+    assert 'Civil Works' in cells and 'MEP Works' in cells and '84.00%' in cells   # SPI as % (Decision 013)
     text = ' '.join(p.text for p in d.paragraphs)
     assert 'Category Weights & Overall Progress' in text
     head = d.sections[0].header.paragraphs[0].text

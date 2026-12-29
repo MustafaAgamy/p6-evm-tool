@@ -7,6 +7,14 @@ Answer shape: {headline, body:[..], advice:[..], evidence:[{module, plain, value
 """
 
 
+
+def _spi(ctx):
+    """SPI as a % to 2 decimals (Decision 013) - from the raw SPI when the context carries it."""
+    from utils import spi_text
+    if ctx.get('spi') is not None:
+        return spi_text(ctx['spi'])
+    return f"{ctx['pace_pct']}%" if ctx.get('pace_pct') is not None else '—'
+
 def _weeks(days):
     return max(1, round(abs(days) / 5))   # rough working weeks
 
@@ -182,8 +190,8 @@ def why_delayed_planning(ctx):
                     f"{worst['planned']}% planned (a {worst['gap']}-point gap) — the most likely home of the driving chain.")
         ev.append({'module': 'Progress', 'plain': f"{worst['name']} earned vs planned", 'value': f"{worst['actual']}% vs {worst['planned']}%"})
     if ctx['pace_pct'] is not None:
-        body.append(f"Overall **SPI ≈ {ctx['pace_pct'] / 100:.2f}** ({ctx['pace_pct']}% of the planned progress rate).")
-        ev.append({'module': 'EVM', 'plain': 'SPI', 'value': f"{ctx['pace_pct']}% of plan"})
+        body.append(f"Overall **SPI ≈ {_spi(ctx)}** (the share of the planned progress rate being earned).")
+        ev.append({'module': 'EVM', 'plain': 'SPI', 'value': f"{_spi(ctx)} of plan"})
     if ctx.get('oos_count'):
         body.append(f"{ctx['oos_count']} activities are progressing **out of sequence** — the logic driving the current "
                     "critical path may not reflect the as-built order; re-validate the driving path after a clean F9.")
@@ -253,7 +261,7 @@ def risks_planning(ctx):
     if ctx.get('oos_count'):
         risks.append(f"{ctx['oos_count']} out-of-sequence activities — broken predecessor logic can mask the true critical path until re-logicked.")
     if ctx['pace_pct'] is not None and ctx['pace_pct'] < 100:
-        risks.append(f"**SPI ≈ {ctx['pace_pct'] / 100:.2f}** — the current progress rate won't recover the finish without intervention.")
+        risks.append(f"**SPI ≈ {_spi(ctx)}** — the current progress rate won't recover the finish without intervention.")
     if not risks:
         return {'headline': "No material schedule risks flagged in this update.",
                 'body': ["Logic, float and sequence look sound — keep monitoring the driving path."], 'advice': [], 'evidence': []}

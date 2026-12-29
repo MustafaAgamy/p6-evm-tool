@@ -292,7 +292,7 @@ def _scorecard(F, N, nok, fin, chain_n):
         add(13, 'CPLI (≥0.95)', 'not computed in this snapshot', 'Run Schedule Health Review', 'na')
 
     # 14 — BEI
-    add(14, 'BEI (≥0.95)', f"not computed; SPI {K.ratio(F.get('spi'))} is the value-based proxy"
+    add(14, 'BEI (≥0.95)', f"not computed; SPI {K.spi(F.get('spi'))} is the value-based proxy"
         if F.get('spi') is not None else 'not computed', 'Run audit', 'na')
     return rows, past
 
@@ -328,7 +328,7 @@ def _no_audit(F, N, nok):
                "Analysis.")
     s2 = K.sec('Logic health, in plain English',
                f"What I can measure without the audit is the outcome, not the wiring. The schedule puts the finish "
-               f"at {pos}, with SPI {K.ratio(F.get('spi'))} ({K.pct(F.get('actual_pct'))} earned against "
+               f"at {pos}, with SPI {K.spi(F.get('spi'))} ({K.pct(F.get('actual_pct'))} earned against "
                f"{K.pct(F.get('planned_pct'))} planned).",
                ("A schedule that reports **ahead** deserves the checks that make one look better than it is: a "
                 "date constraint holding the finish, out-of-sequence progress, and long lags standing in for work. "
@@ -353,11 +353,11 @@ def _no_audit(F, N, nok):
                "Say plainly that the logic hasn't been audited yet, run the Schedule Audit, and re-ask for the "
                "scorecard.")
     a = K.A2("I can't score the DCMA points from this snapshot: no Schedule Audit is stored with it. The headline "
-             f"position — {brief}, SPI {K.ratio(F.get('spi'))} — is measured; the logic behind it isn't verified yet. "
+             f"position — {brief}, SPI {K.spi(F.get('spi'))} — is measured; the logic behind it isn't verified yet. "
              "Run the Schedule Audit and I'll give you the scorecard and the fix list.",
              [s1, s2, s3, s4, s5],
              pills=[K.pill('no audit stored — DCMA not scored', 'warning'),
-                    K.pill(f"{K.signed(d)} · SPI {K.ratio(F.get('spi'))}", 'danger' if behind else 'success')
+                    K.pill(f"{K.signed(d)} · SPI {K.spi(F.get('spi'))}", 'danger' if behind else 'success')
                     if d is not None else None,
                     K.pill('report the position, not a verified schedule', 'accent')],
              measured=("The DCMA points come from the Schedule Audit stored with a snapshot; none is stored here, so "
@@ -367,7 +367,7 @@ def _no_audit(F, N, nok):
                       'Run Update Analysis for the statusing checks before you report.',
                       ('Before you bank the margin, check no date constraint is holding the finish.' if ahead else
                        'Report the position with the caveat that the logic is not yet audited.')],
-             evidence=[K.ev('Audit', 'not stored'), K.ev('Delay', K.signed(d)), K.ev('SPI', K.ratio(F.get('spi'))),
+             evidence=[K.ev('Audit', 'not stored'), K.ev('Delay', K.signed(d)), K.ev('SPI', K.spi(F.get('spi'))),
                        K.ev('Data date', F.get('data_date'))],
              drilldowns=[K.drill('q01', 'Where do we stand overall?'),
                          K.drill('q04', "What's driving the date, and how much float is left?"),

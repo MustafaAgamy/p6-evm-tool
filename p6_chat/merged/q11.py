@@ -939,11 +939,11 @@ def build(F, N, role):
                      f"{'trade is' if one else 'trades are'} late mostly because {'it inherits' if one else 'they inherit'} "
                      f"its ~{round(d)} wd")
     elif ahead:
-        head = f"No package is materially behind — the job is about {K.wd(d)} ahead (SPI {K.ratio(spi)})"
+        head = f"No package is materially behind — the job is about {K.wd(d)} ahead (SPI {K.spi(spi)})"
     elif drv and behind:
         head = f"The slip is spread thin — {drv['name']} carries the most weighted gap, but under a point"
     else:
-        head = "No package is materially behind" + (f" (SPI {K.ratio(spi)})" if spi is not None else '')
+        head = "No package is materially behind" + (f" (SPI {K.spi(spi)})" if spi is not None else '')
     if nok:
         if comm_hits:
             head += f"; commissioning is in the file ({_pl(len(comm_hits), 'activity', 'activities')})" + \
@@ -959,7 +959,7 @@ def build(F, N, role):
     # ═══ pills ═══════════════════════════════════════════════════════════════════
     pills = []
     if ahead:
-        pills.append(K.pill(f"Ahead · SPI {K.ratio(spi)} · {K.signed(d)}", 'success'))
+        pills.append(K.pill(f"Ahead · SPI {K.spi(spi)} · {K.signed(d)}", 'success'))
     if top_g:
         pills.append(K.pill(f"{top_g['code']} · {round(top_g.get('pct_of_gap') or 0, 2)}% of the value gap",
                             'danger' if behind else 'warning'))
@@ -1072,7 +1072,7 @@ def build(F, N, role):
     if dk.get('total_dangling') is not None:
         evid.append(K.ev('Dangling / open ends', f"{dk['total_dangling']} ({dk.get('start_dangling')} / "
                                                  f"{dk.get('finish_dangling')} / {dk.get('both_dangling')}) · {F.get('open_ends')}"))
-    evid.append(K.ev('SPI / slip', f"{K.ratio(spi)} · {K.signed(d)}" if d is not None else K.ratio(spi)))
+    evid.append(K.ev('SPI / slip', f"{K.spi(spi)} · {K.signed(d)}" if d is not None else K.spi(spi)))
 
     if not nok:
         thinking.append("The schedule file couldn't be re-read, so the chain, client inputs and close-out search were "

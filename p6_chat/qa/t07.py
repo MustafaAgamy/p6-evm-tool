@@ -142,7 +142,7 @@ def t07q00(F, role):
                        "Then read the driver bridge — that's the next answer — to see what pushed the date.",
                        K.go_deeper('Baseline Revision Comparison', 'For the full change breakdown')],
                evidence=[K.ev('Baseline Revision', 'Finish position', _kit_delay(F)),
-                         K.ev('EVM', 'SPI', K.ratio(F.get('spi'))),
+                         K.ev('EVM', 'SPI', K.spi(F.get('spi'))),
                          K.ev('EVM', 'Actual vs planned',
                               (f"{K.pct(F.get('actual_pct'))} vs {K.pct(F.get('planned_pct'))}"
                                if F.get('actual_pct') is not None else None))])
@@ -170,7 +170,7 @@ def t07q01(F, role):
                advice=["Recover against the named driver front, not the loudest raw gap — a tiny-weight design line moving is not the driver.",
                        K.go_deeper('Baseline Revision Comparison', 'For the finish-slip driver bridge')],
                evidence=[K.ev('Baseline Revision', 'Finish position', _kit_delay(F)),
-                         K.ev('EVM', 'SPI', K.ratio(F.get('spi'))),
+                         K.ev('EVM', 'SPI', K.spi(F.get('spi'))),
                          K.ev('Driver', 'Front',
                               (K.main_driver(F) or {}).get('name'))])
 
@@ -234,7 +234,7 @@ def t07q03(F, role):
                        K.go_deeper('Baseline Revision Comparison', 'For the scope-growth sizing')],
                evidence=[K.ev('Baseline Revision', 'Current activities', (f"{int(F['activity_count']):,}" if F.get('activity_count') else None)),
                          K.ev('EVM', 'CPI', K.ratio(F.get('cpi'))),
-                         K.ev('EVM', 'SPI', K.ratio(F.get('spi')))])
+                         K.ev('EVM', 'SPI', K.spi(F.get('spi')))])
 
 
 def t07q04(F, role):
@@ -291,7 +291,7 @@ def t07q05(F, role):
                        K.go_deeper('Baseline Revision Comparison', 'For the duration-change register')],
                evidence=[K.ev('Baseline Revision', 'Finish position', _kit_delay(F)),
                          K.ev('Critical Path', 'Driving-path activities', F.get('driving_path_count')),
-                         K.ev('EVM', 'SPI', K.ratio(F.get('spi')))])
+                         K.ev('EVM', 'SPI', K.spi(F.get('spi')))])
 
 
 def t07q06(F, role):
@@ -503,7 +503,7 @@ def t07q12(F, role):
                advice=["Hold the honest position: state the real loss and a P6-verified recovery, not a paper improvement.",
                        K.go_deeper('Baseline Revision Comparison', 'For the exec summary and driver bridge')],
                evidence=[K.ev('Baseline Revision', 'Finish position', _kit_delay(F)),
-                         K.ev('EVM', 'SPI', K.ratio(F.get('spi'))),
+                         K.ev('EVM', 'SPI', K.spi(F.get('spi'))),
                          K.ev('EVM', 'Actual vs planned',
                               (f"{K.pct(F.get('actual_pct'))} vs {K.pct(F.get('planned_pct'))}"
                                if F.get('actual_pct') is not None else None))])
@@ -534,7 +534,7 @@ def t07q13(F, role):
                        "Present the logic/lag change table as indicators of cause, never as an entitlement finding.",
                        K.go_deeper('Consultant Review', 'For the F9-exact before/after but-for')],
                evidence=[K.ev('P6', 'Finish slip', _kit_delay(F)),
-                         K.ev('EVM', 'SPI', K.ratio(F.get('spi'))),
+                         K.ev('EVM', 'SPI', K.spi(F.get('spi'))),
                          K.ev('Out-of-sequence', 'On loaded schedule', F.get('oos_count'))])
 
 
@@ -550,7 +550,7 @@ def t07q14(F, role):
         "actually did this window, that's your flag. Watch the driving front hardest — that's where a claimed "
         "percent that isn't physically there does the most damage to the forecast.",
         _progress_line(F) + " " + f"That leaves the schedule {K.spi_verdict(F)[0]} on pace (SPI ≈ "
-        f"{K.ratio(F.get('spi'))}) — so there's little room for optimistic claiming without it showing up here.",
+        f"{K.spi(F.get('spi'))}) — so there's little room for optimistic claiming without it showing up here.",
         _trend_line(F),
         (f"Also review the **{F['oos_count']} out-of-sequence** activities on this update — work progressed "
          "against its logic can make period progress read better than it truly is, because earned value lands "
@@ -569,7 +569,7 @@ def t07q14(F, role):
                evidence=[K.ev('EVM', 'Actual vs planned',
                               (f"{K.pct(F.get('actual_pct'))} vs {K.pct(F.get('planned_pct'))}"
                                if F.get('actual_pct') is not None else None)),
-                         K.ev('EVM', 'SPI', K.ratio(F.get('spi'))),
+                         K.ev('EVM', 'SPI', K.spi(F.get('spi'))),
                          K.ev('Out-of-sequence', 'Activities', F.get('oos_count'))])
 
 

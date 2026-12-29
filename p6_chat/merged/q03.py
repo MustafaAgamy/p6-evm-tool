@@ -157,7 +157,7 @@ def build(F, N, role):
     if spi is not None and F.get('actual_pct') is not None:
         ok = (spi < 1) if behind else ((spi >= 1) if ahead else True)
         checks.append(('Progress vs plan',
-                       f"{K.pct(F.get('actual_pct'))} earned vs {K.pct(F.get('planned_pct'))} planned (SPI {K.ratio(spi)})",
+                       f"{K.pct(F.get('actual_pct'))} earned vs {K.pct(F.get('planned_pct'))} planned (SPI {K.spi(spi)})",
                        ("Consistent with a real shortfall on the ground, not inflated actuals" if behind else
                         "Consistent with a real gain on the ground") if ok else
                        ("Pace says ahead while the date says late — check for front-loaded progress claims" if behind else
@@ -406,7 +406,7 @@ def build(F, N, role):
     if spi is not None and d is not None:
         ev_, pv_ = F.get('ev'), F.get('pv')
         sp = [f"They measure different things, so don't expect them to match and never use one to check the other. "
-              f"SPI {K.ratio(spi)} measures volume: value earned"
+              f"SPI {K.spi(spi)} measures volume: value earned"
               + (f" ({_m(ev_)}, {K.pct(F.get('actual_pct'))})" if ev_ else f" ({K.pct(F.get('actual_pct'))})")
               + " divided by the value planned by now"
               + (f" ({_m(pv_)}, {K.pct(F.get('planned_pct'))})" if pv_ else f" ({K.pct(F.get('planned_pct'))})")
@@ -427,14 +427,14 @@ def build(F, N, role):
                   f"date is set by the {len(chain)}-activity chain that runs through "
                   f"{' → '.join(lab for lab, _, _ in fronts[:5])}. Much of that chain isn't due yet, so SPI can't see it.")
         s2 += (" SPI will also drift back toward 1.0 as the job nears completion, whether or not the date recovers. "
-               f"Quote {slip(d)} as the {'delay' if behind else 'position'} and SPI {K.ratio(spi)} as the pace, side by side.")
+               f"Quote {slip(d)} as the {'delay' if behind else 'position'} and SPI {K.spi(spi)} as the pace, side by side.")
         sp.append(s2.strip())
         if F.get('cost_derived'):
             sp.append(f"Don't read CPI {K.ratio(cpi)} as good cost news either. Actual cost in this file is derived from "
                       "progress, so it equals earned value by definition and carries no cost signal.")
         else:
             sp.append(K.cost_note(F))
-        s_spi = K.sec(f"Why SPI {K.ratio(spi)} and {slip(d)} aren't the same figure", *sp)
+        s_spi = K.sec(f"Why SPI {K.spi(spi)} and {slip(d)} aren't the same figure", *sp)
 
     # ── 7. but-for ──────────────────────────────────────────────────────────────────────────────
     s_bf = None
@@ -586,10 +586,10 @@ def build(F, N, role):
                    + ". Who owns it needs a TIA, not this snapshot.")
     elif ahead:
         verdict = (f"There's no delay: the finish is {K.wd(d)} ahead of its baseline" + (f" ({fc} vs {bl})" if fc and bl else '')
-                   + f", SPI {K.ratio(spi)}. " + ("Nothing in the checks suggests a paper gain." if genuine else
+                   + f", SPI {K.spi(spi)}. " + ("Nothing in the checks suggests a paper gain." if genuine else
                                                   "Clear the flagged checks before you bank the gain."))
     else:
-        verdict = f"No delay: the finish is on its baseline date (SPI {K.ratio(spi)})."
+        verdict = f"No delay: the finish is on its baseline date (SPI {K.spi(spi)})."
     pills = [K.pill(('Genuine: logic is clean' if behind else 'Gain reads as genuine') if genuine
                     else f"{n_bad} integrity {plural(n_bad, 'tell')} to clear",
                     'success' if genuine else 'warning') if checks and d else None,
@@ -600,7 +600,7 @@ def build(F, N, role):
              (K.pill(f"{drv['name']} = {round((drv.get('weight') or 0) * 100)}% of weight", 'warning') if drv else None),
              K.pill(f"{len(late_open)} client {plural(len(late_open), 'input')} late ({rng([x.get('slip_wd') for x in late_open], ' wd')})",
                     'warning') if late_open else None,
-             K.pill(f"SPI {K.ratio(spi)} ≠ the date", 'neutral') if spi is not None and d else None,
+             K.pill(f"SPI {K.spi(spi)} ≠ the date", 'neutral') if spi is not None and d else None,
              K.pill('Split needs TIA / Consultant Review', 'accent') if behind else None]
 
     measured = (f"How this is measured from your P6 file (update {dd}). "
@@ -633,7 +633,7 @@ def build(F, N, role):
         ((f"Quote {sg(d)} working days" if behind else f"Quote {K.wd(d)} ahead")
          + (f" ({abs(P['cal_days'])} calendar days)" if P['cal_days'] is not None else '')
          + (f" on {P['fid']}" if P['fid'] else '') + f" as the headline {'delay' if behind else 'position'} and SPI "
-         f"{K.ratio(spi)} as the pace, as separate figures."
+         f"{K.spi(spi)} as the pace, as separate figures."
          + (f" Keep CPI {K.ratio(cpi)} out of any cost story." if F.get('cost_derived') else '')) if d else '',
         (f"Before the number goes outside, run the Schedule Audit constraint check and look at the "
          f"{len(deeper)} {plural(len(deeper), 'activity', 'activities')} with more negative float than the finish ("
@@ -662,7 +662,7 @@ def build(F, N, role):
                 K.ev('Float on finish', f"{sg(tf)} wd" + (' (agrees with slip)' if agree else '') if tf is not None else None),
                 K.ev('Chain origin', f"{head['id']} {clean(head['name'])}: due {head.get('baseline_finish')}, {head.get('pct', 0)}%"
                      if head else None),
-                K.ev('SPI', f"{K.ratio(spi)} ({K.pct(F.get('actual_pct'))} vs {K.pct(F.get('planned_pct'))}): pace, not date"
+                K.ev('SPI', f"{K.spi(spi)} ({K.pct(F.get('actual_pct'))} vs {K.pct(F.get('planned_pct'))}): pace, not date"
                      if spi is not None else None),
                 K.ev('CPI', f"{K.ratio(cpi)}, derived from progress" if F.get('cost_derived') else K.ratio(cpi) if cpi is not None else None),
                 K.ev(f"{vtop['code']} share of PV−EV gap", _pc(vtop.get('pct_of_gap'))) if vtop else

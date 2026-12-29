@@ -13,6 +13,7 @@ the chart.  An empty part is left out, never invented.
 """
 
 
+from utils import spi_text
 def _num(v):
     try:
         return float(v)
@@ -35,7 +36,7 @@ def sheets(payload):
         ['Baseline finish', meta.get('baseline_finish') or '—'],
         ['Forecast finish', meta.get('forecast_finish') or '—'],
         ['Weighting', 'Cost-loaded schedule' if meta.get('cost_loaded') else 'Duration-weighted (not cost-loaded)'],
-        ['Verdict', (health.get('verdict') or '—') + (f" · SPI {_num(health['spi']):.2f}" if _num(health.get('spi')) is not None else '')],
+        ['Verdict', (health.get('verdict') or '—') + (f" · SPI {spi_text(_num(health['spi']))}" if _num(health.get('spi')) is not None else '')],
         ['In short', health.get('message') or '—'],
     ]
     if _num(meta.get('bac_m')):
@@ -46,9 +47,10 @@ def sheets(payload):
     kpis = [[k.get('k') or '', k.get('v') or '—', k.get('h') or ''] for k in (p.get('kpis') or []) if isinstance(k, dict)]
     if kpis:
         dash.append({'title': 'Key figures', 'headers': ['Figure', 'Value', 'Meaning'], 'rows': kpis})
-    gauges = [[g.get('label') or '', _r(g.get('value'))] for g in (p.get('gauges') or []) if isinstance(g, dict)]
+    gauges = [[g.get('label') or '', (spi_text(g.get('value')) if 'SPI' in str(g.get('label') or '').upper() else _r(g.get('value')))]
+              for g in (p.get('gauges') or []) if isinstance(g, dict)]
     if gauges:
-        dash.append({'title': 'Performance indices — 1.00 is on plan', 'headers': ['Index', 'Value'], 'rows': gauges})
+        dash.append({'title': 'Performance indices — SPI 100% and CPI 1.00 are on plan', 'headers': ['Index', 'Value'], 'rows': gauges})
     trows = []
     for lab, key in (('Start', 'start'), ('Finish', 'finish')):
         if ts.get(key):

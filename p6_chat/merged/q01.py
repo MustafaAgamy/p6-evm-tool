@@ -30,17 +30,17 @@ def build(F, N, role):
 
     # ── verdict ─────────────────────────────────────────────────────────────────
     if d is None:
-        head = f"Progress is at SPI {K.ratio(spi)} ({K.pct(F.get('actual_pct'))} done vs {K.pct(F.get('planned_pct'))} planned); the finish slip can't be read from this file."
+        head = f"Progress is at SPI {K.spi(spi)} ({K.pct(F.get('actual_pct'))} done vs {K.pct(F.get('planned_pct'))} planned); the finish slip can't be read from this file."
     elif behind:
-        head = (f"Behind: about {K.wd(d)} late (SPI {K.ratio(spi)}, {K.pct(F.get('actual_pct'))} done vs "
+        head = (f"Behind: about {K.wd(d)} late (SPI {K.spi(spi)}, {K.pct(F.get('actual_pct'))} done vs "
                 f"{K.pct(F.get('planned_pct'))} planned)" + (f", carried by {drv['name']}" if drv else '') + '.')
     elif ahead:
-        head = f"Ahead: about {K.wd(d)} of float to completion (SPI {K.ratio(spi)})."
+        head = f"Ahead: about {K.wd(d)} of float to completion (SPI {K.spi(spi)})."
     else:
-        head = f"On the planned finish date (SPI {K.ratio(spi)})."
+        head = f"On the planned finish date (SPI {K.spi(spi)})."
     if F.get('cost_derived'):
         head += f" The CPI of {K.ratio(F.get('cpi'))} is not a budget signal."
-    pills = [K.pill(f"SPI {K.ratio(spi)} · {K.pct(F.get('actual_pct'))} vs {K.pct(F.get('planned_pct'))}",
+    pills = [K.pill(f"SPI {K.spi(spi)} · {K.pct(F.get('actual_pct'))} vs {K.pct(F.get('planned_pct'))}",
                     'danger' if (spi or 1) < 0.9 else ('warning' if (spi or 1) < 1 else 'success')),
              K.pill(K.signed(d) + (f" · finish {F.get('forecast_finish')}" if F.get('forecast_finish') else ''),
                     'danger' if behind else 'success') if d is not None else None,
@@ -51,9 +51,9 @@ def build(F, N, role):
     s_time = K.sec('Time and cost',
                    (f"You're {'behind' if behind else 'ahead' if ahead else 'on the date'}. At the {F.get('data_date')} "
                     f"data date you've earned {K.pct(F.get('actual_pct'))} of the work against {K.pct(F.get('planned_pct'))} "
-                    f"planned — SPI {K.ratio(spi)}. In dates, the finish is {K.delay_phrase(F)}.")
+                    f"planned — SPI {K.spi(spi)}. In dates, the finish is {K.delay_phrase(F)}.")
                    if d is not None else
-                   f"At the {F.get('data_date')} data date you've earned {K.pct(F.get('actual_pct'))} against {K.pct(F.get('planned_pct'))} planned (SPI {K.ratio(spi)}).",
+                   f"At the {F.get('data_date')} data date you've earned {K.pct(F.get('actual_pct'))} against {K.pct(F.get('planned_pct'))} planned (SPI {K.spi(spi)}).",
                    K.cost_note(F),
                    (f"In value terms, {K.money(abs(F['pv'] - F['ev']))} of planned value "
                     f"{'is not yet earned' if F['pv'] > F['ev'] else 'has been earned ahead of plan'} "
@@ -171,14 +171,14 @@ def build(F, N, role):
                 + ("The driving chain, milestones and client inputs are re-read from the P6 file you sent." if nok else ''))
     fin_pair = (f"finish {F['forecast_finish']} vs {F['baseline_finish']}, "
                 if F.get('forecast_finish') and F.get('baseline_finish') else '')
-    actions = [f"Report the position as {K.signed(d)} ({fin_pair}SPI {K.ratio(spi)})"
+    actions = [f"Report the position as {K.signed(d)} ({fin_pair}SPI {K.spi(spi)})"
                + (" and show cost as 'not measured' until real actuals are loaded." if F.get('cost_derived') else '.') if d is not None else '',
                (f"Aim recovery at the chain that sets the finish — start with {N['chain'][0]['name']} ({N['chain'][0]['id']})."
                 if nok and N.get('chain') and behind else ''),
                (f"Chase the late client inputs, starting with {N['client_inputs_late_open'][0]['name']}, and put notices on record."
                 if nok and N.get('client_inputs_late_open') else ''),
                'Load the previous update and run Update vs Update to get the real period trend.']
-    ev = [K.ev('SPI', K.ratio(spi)), K.ev('Delay', K.signed(d)),
+    ev = [K.ev('SPI', K.spi(spi)), K.ev('Delay', K.signed(d)),
           K.ev('Progress', f"{K.pct(F.get('actual_pct'))} vs {K.pct(F.get('planned_pct'))}"),
           K.ev('Driver', drv['name'] if drv else None),
           K.ev('Finish chain', f"{N['chain_count']} activities" if nok else None)]

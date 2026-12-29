@@ -392,7 +392,7 @@ def advice(curr, summary, recovery, rate, crit_summary, adherence, by_code, cp, 
         if cost and r.get('gap_money') is not None:
             tm.append({'title': 'Where the money is behind',
                        'text': (f'{_m(r["gap_money"])} of planned work is not yet earned'
-                                + (f' (SPI {s["curr_spi"]:.2f})' if s.get('curr_spi') is not None else '') + '. '
+                                + (f' (SPI {s["curr_spi"] * 100:.2f}%)' if s.get('curr_spi') is not None else '') + '. '
                                 + (f"This period's shortfall alone is {_m(r.get('shortfall_money'))}"
                                    + (f' — about {r["days_lost"]} {r.get("day_word") or "days"} of work at the present rate.' if r.get('days_lost') else '.')
                                    if (r.get('shortfall_money') or 0) > 0 else

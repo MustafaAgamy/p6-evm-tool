@@ -21,6 +21,7 @@ Export — weighted SPI, effective-weight overall %, effective Actual Cost → C
 weight>0 category rule of the on-screen Category Weights table. Nothing is computed from
 scratch — it only presents what evm.js already resolved.
 """
+from utils import spi_text
 from datetime import datetime
 
 # EVM_SECTIONS keys (mirror api.js) — the four core report sections this workbook covers.
@@ -147,11 +148,11 @@ def _core_blocks(result, weights, actual_cost, meta):
         'title': 'Executive Dashboard',
         'headers': ['KPI', 'Value', 'Detail'],
         'rows': [
-            ['SPI · Schedule', _as_pct(spi), _spi_status(spi) + ax],
+            ['SPI · Schedule', spi_text(spi), _spi_status(spi) + ax],
             ['Overall Planned %', _pct2(planned), 'weighted table' + ax],
             ['Overall Actual %', _pct2(actual), 'weighted table'],
-            ['Planned Value', _egp_exact(pv), 'EGP' + ax],
-            ['Earned Value', _egp_exact(ev), 'EGP'],
+            ['Planned Value', _egp_exact(pv), ax.lstrip(' ·')],
+            ['Earned Value', _egp_exact(ev), ''],
             ['Actual Cost', _egp_exact(ac), ac_note],
             ['CPI · Cost', _as_pct(cpi), 'auto from Actual Cost'],
             ['Baseline Finish', _fmt_date(meta.get('baseline_finish')), ax[3:]],
@@ -163,7 +164,7 @@ def _core_blocks(result, weights, actual_cost, meta):
     # ── value (PV vs EV) — kept numeric so the figures stay computable ─────────
     value = {
         'title': 'Planned Value vs Earned Value',
-        'headers': ['Measure', 'Value (EGP)'],
+        'headers': ['Measure', 'Value'],
         'rows': [
             ['Planned Value (PV)', pv if pv is not None else '—'],
             ['Earned Value (EV)', ev if ev is not None else '—'],
@@ -296,7 +297,7 @@ def _gap_blocks(gap):
              f"{abs(g.get('pct_of_gap', 0)):.0f}%"] for g in gap['groups'][:15]]
     return [{
         'title': f"PV vs EV Gap Analysis — by {gap.get('dimension', '')}".rstrip(' —by'),
-        'note': f"Total gap (PV − EV) = {_gap_val(gap.get('total_gap'))} EGP — where the slippage concentrates.",
+        'note': f"Total gap (PV − EV) = {_gap_val(gap.get('total_gap'))} — where the slippage concentrates.",
         'headers': ['Group', 'PV', 'EV', 'Gap', '% of Gap'],
         'rows': rows,
     }]

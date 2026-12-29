@@ -1,5 +1,5 @@
 import { state } from './state.js';
-import { escapeHtml, fmtDate } from './format.js';
+import { escapeHtml, fmtDate, fmtSPI } from './format.js';
 import { openElogConfirm } from './elog.js';
 import { ATTACH_BASELINE_LABEL, baselineSource, baselineExpected, attachBaselineFile, removeBaselineFile, attachProblem, expectedBaselineAdvice, baselineEmbeddedLine } from './baseline.js';
 
@@ -310,11 +310,11 @@ function renderDashboard(result) {
     && baselineSource(result, state.currentXmlPath) === 'self' && baselineExpected(result);
   // Overall %: 2 decimals so the tile matches the Category Weights table's Overall row exactly.
   document.getElementById('evm-dash').innerHTML = `<div class="evm-tiles">
-    ${tile('SPI · Schedule', asPct(spi), noBaseline ? `${st.label} · approx` : st.label, st.cls, st.cls === 'color-red' ? 'danger' : (st.cls === 'color-amber' ? 'warning' : 'success'))}
+    ${tile('SPI · Schedule', fmtSPI(spi), noBaseline ? `${st.label} · approx` : st.label, st.cls, st.cls === 'color-red' ? 'danger' : (st.cls === 'color-amber' ? 'warning' : 'success'))}
     ${tile('Overall Planned %', `${(prog.planned * 100).toFixed(2)}%`, noBaseline ? 'weighted table · approx' : 'weighted table')}
     ${tile('Overall Actual %', `${(prog.actual * 100).toFixed(2)}%`, 'weighted table', prog.actual >= prog.planned ? 'color-green' : 'color-amber')}
-    ${tile('Planned Value', egpExact(result.pv), noBaseline ? 'EGP · approx' : 'EGP')}
-    ${tile('Earned Value', egpExact(result.ev), 'EGP')}
+    ${tile('Planned Value', egpExact(result.pv), noBaseline ? 'approx' : '')}
+    ${tile('Earned Value', egpExact(result.ev), '')}
     ${tile('Actual Cost', egpExact(ac), acNote, _actualCost != null ? 'color-blue' : '')}
     ${tile('CPI · Cost', asPct(cpi), 'auto from Actual Cost')}
     ${tile('Baseline Finish', fmtDate(result.baseline_finish), noBaseline ? 'approx' : '')}
@@ -484,7 +484,7 @@ function renderGap() {
     `<div class="evm-barrow"><div class="evm-barlabel">${escapeHtml(g.code)}</div>
       <div class="evm-bartrack"><div class="evm-barfill" style="width:${(100 * Math.abs(g.gap) / mx).toFixed(1)}%;background:${g.gap < 0 ? 'var(--chart-2)' : 'var(--chart-3)'}"></div></div>
       <div class="evm-barval">${gapText(g.gap, egp)} · ${g.pct_of_gap.toFixed(1)}%</div></div>`).join('');
-  box.innerHTML = `<p class="evm-note">Total gap (PV − EV) = ${gapText(_gap.total_gap, egp)} EGP</p>${bars}`;
+  box.innerHTML = `<p class="evm-note">Total gap (PV − EV) = ${gapText(_gap.total_gap, egp)}</p>${bars}`;
 }
 
 // ── interactions ──────────────────────────────────────────────────────────
@@ -499,7 +499,7 @@ function openInputsEditor(result) {
       <div class="modal-title">Project Setup — weights &amp; Actual Cost</div>
       <div class="modal-body">
         <div class="edit-grp">Category Weights (%) <span style="font-weight:400;color:var(--muted);text-transform:none;letter-spacing:0">· auto-detected from the schedule</span></div>${wRows}
-        <div class="edit-grp">Actual Cost (EGP)</div>
+        <div class="edit-grp">Actual Cost</div>
         <label class="edit-row"><span>Actual Cost</span><input class="edit-ac" id="evm-ac-input" value="${acVal}"></label>
         <div class="edit-hint">Categories are detected automatically (Construction / Engineering / Design / Procurement); every weight is editable, including Construction. Engineering drawings: Design types drive Design, everything else (Shop + other) drives Engineering. CPI recomputes from Actual Cost. Saved with this project — kept when you re-open it, import its next update or restart the app.</div>
         <div class="edit-hint" id="evm-modal-err" role="alert" style="display:none;color:var(--danger,#c0392b)"></div>

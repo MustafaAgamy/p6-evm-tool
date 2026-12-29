@@ -88,7 +88,7 @@ def test_report_excel_mirrors_every_section():
     assert _WATCH[:3] == ['S/N', 'Activity ID', 'Activity name'] and _WATCH[-1] == 'Why it is listed'
     assert ['Critical now', 1] in rows and ['Stayed critical', 1] in rows   # the summary before the table
     assert any('Handover' in str(r) for r in rows)       # milestone row
-    assert '85%' in flat                                  # SPI shown as whole %
+    assert '85.00%' in flat                               # SPI as a % (Decision 013)
 
 
 def test_report_excel_appends_activity_code_columns():
@@ -124,7 +124,7 @@ def test_render_html_two_page_management_report():
     assert '12-Mar-2027' in html and '26-Mar-2027' in html   # both forecast finishes
     assert '09-Feb-2027' in html                         # recovery baseline finish
     assert 'Near-critical' in html                       # watch list content
-    assert '85%' in html and '81%' in html               # SPI as whole %
+    assert '85.00%' in html and '81.00%' in html         # SPI as a % (Decision 013)
     assert 'of the whole project' in html                # progress-bar 3-point explanation
     assert 'Activities completed' in html and 'Activities in progress' in html  # new counts
     assert 'Overall the project stands' in html          # project conclusion in the management box

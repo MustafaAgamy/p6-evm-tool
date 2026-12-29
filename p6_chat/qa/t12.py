@@ -94,7 +94,7 @@ def _disc_read(d, weighted=True):
     w = d.get('weight')
     wtxt = f" (~{round((w or 0) * 100)}% of the project by weight)" if (weighted and w is not None) else ''
     isp = _implied_spi(d)
-    itxt = f", an implied schedule ratio of about **{K.ratio(isp)}**" if isp is not None else ''
+    itxt = f", an implied schedule ratio of about **{K.spi(isp)}**" if isp is not None else ''
     return (f"**{d.get('name')}** is at **{K.pct(d.get('actual'))}** done against "
             f"**{K.pct(d.get('planned'))}** planned{wtxt} — {_state(d)}{itxt}.")
 
@@ -183,7 +183,7 @@ def t12q00(F, role):
     head = ("**Split it out — don't let the design office wear the field's delay.** The headline SPI is a "
             "weighted blend of every front; read engineering on its own and the story changes.")
     body = [
-        (f"Overall the job is SPI ≈ **{K.ratio(F.get('spi'))}** with **{K.pct(F.get('actual_pct'))}** actual "
+        (f"Overall the job is SPI ≈ **{K.spi(F.get('spi'))}** with **{K.pct(F.get('actual_pct'))}** actual "
          f"against **{K.pct(F.get('planned_pct'))}** planned — {pace}. That single number is not engineering's "
          "number; it's dominated by whichever front carries the most weight."),
         (("Isolated, " + _disc_read(eng) + " That's the design office read the client should see, not the "
@@ -211,7 +211,7 @@ def t12q00(F, role):
         K.go_deeper('EVM', 'For the exact filtered design SPI'),
     ]
     return K.A(head, body, advice=advice,
-               evidence=[K.ev('EVM', 'Overall SPI', K.ratio(F.get('spi'))),
+               evidence=[K.ev('EVM', 'Overall SPI', K.spi(F.get('spi'))),
                          K.ev('EVM', 'Overall actual vs planned',
                               f"{K.pct(F.get('actual_pct'))} vs {K.pct(F.get('planned_pct'))}"),
                          K.ev('EVM', 'Design category',
@@ -234,7 +234,7 @@ def t12q01(F, role):
     else:
         head = "**The field carries it.** No upstream category stands out as the weighted driver here."
     body = [
-        (f"The overall SPI ≈ **{K.ratio(F.get('spi'))}** and the ~"
+        (f"The overall SPI ≈ **{K.spi(F.get('spi'))}** and the ~"
          f"{abs(round((F.get('planned_pct') or 0) - (F.get('actual_pct') or 0)))}-point gap "
          f"(**{K.pct(F.get('actual_pct'))}** vs **{K.pct(F.get('planned_pct'))}**) don't spread evenly. "
          "The real driver is the largest **weight × gap** front — a big-weight construction front a few "
@@ -264,7 +264,7 @@ def t12q01(F, role):
         K.go_deeper('EVM', 'For the ranked per-category SPI'),
     ]
     return K.A(head, body, advice=advice,
-               evidence=[K.ev('EVM', 'Overall SPI', K.ratio(F.get('spi'))),
+               evidence=[K.ev('EVM', 'Overall SPI', K.spi(F.get('spi'))),
                          K.ev('EVM', 'Weighted driver', dn),
                          K.ev('EVM', 'Delay to completion', _delay_chip(F))])
 

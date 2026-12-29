@@ -16,7 +16,7 @@
 // app's appearance tokens (--card-bg / --border / --text / --accent / --muted),
 // so it themes correctly in all six looks with no edits to style.css.
 import { state } from './state.js';
-import { escapeHtml, fmtDate, dateText } from './format.js';
+import { escapeHtml, fmtDate, dateText, fmtSPI } from './format.js';
 import { importFile } from './api.js';
 
 let LIB2 = null;        // the 15 merged questions {groups, questions[{id,group,q,covers,originals}], counts}
@@ -402,7 +402,7 @@ async function sendFile(path) {
     const r = data.result || {};
     const bits = [];
     if (r.data_date) { try { bits.push('data date ' + fmtDate(r.data_date)); } catch (_) { /* leave out */ } }
-    if (r.spi != null) bits.push('SPI ' + Number(r.spi).toFixed(2));
+    if (r.spi != null) bits.push('SPI ' + fmtSPI(r.spi));
     if (r.delay_days != null) bits.push((r.delay_days > 0 ? '+' : '') + r.delay_days + ' wd vs baseline');
     addAiMessage(`✓ Loaded <b>${escapeHtml(nm)}</b>${bits.length ? ' — ' + escapeHtml(bits.join(' · ')) : ''}.<br>Ask me anything, or pick a question from the library below.`);
   } finally {
@@ -663,7 +663,7 @@ function dashGaugesSvg(gauges) {
     return `<div class="gauge"><svg viewBox="0 0 104 66" width="100%" style="max-width:118px">`
       + `<path d="${arc(cx, cy, r, a0, a1)}" fill="none" stroke="var(--grid)" stroke-width="9" stroke-linecap="round"/>`
       + `<path d="${arc(cx, cy, r, a0, av)}" fill="none" stroke="${col}" stroke-width="9" stroke-linecap="round"/>${tick}</svg>`
-      + `<div class="num ${g.tone || ''}">${g.value == null ? '—' : Number(g.value).toFixed(2)}</div><div class="gl2">${escapeHtml(g.label || '')}</div></div>`;
+      + `<div class="num ${g.tone || ''}">${g.value == null ? '—' : (/SPI/i.test(g.label || '') ? fmtSPI(g.value) : Number(g.value).toFixed(2))}</div><div class="gl2">${escapeHtml(g.label || '')}</div></div>`;
   }).join('');
 }
 
@@ -840,7 +840,7 @@ function renderDashboard(p) {
     </div>
 
     <div class="health ${health.tone || ''}">
-      <span class="badge">${escapeHtml(health.verdict || '—')}${health.spi != null ? ' · SPI ' + Number(health.spi).toFixed(2) : ''}</span>
+      <span class="badge">${escapeHtml(health.verdict || '—')}${health.spi != null ? ' · SPI ' + fmtSPI(health.spi) : ''}</span>
       <div class="msg">${health.message ? mdInline(health.message) : ''}</div>
       ${finBlock}
     </div>
@@ -861,7 +861,7 @@ function renderDashboard(p) {
 
       <div class="dcard">
         <h3>Performance indices <span class="tag">EVM</span></h3>
-        <div class="sub">Schedule (SPI) and cost (CPI) efficiency — 1.00 is on plan.</div>
+        <div class="sub">Schedule (SPI) and cost (CPI) efficiency — SPI 100% and CPI 1.00 are on plan.</div>
         <div class="gauges">${dashGaugesSvg(p.gauges)}</div>
         <h3 style="margin-top:16px">Time status</h3>
         <div class="tl">

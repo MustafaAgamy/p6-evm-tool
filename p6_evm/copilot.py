@@ -10,6 +10,7 @@ The optional AI narrative (the existing key-gated AI review) is layered on top i
 the UI; everything here works with no account.
 """
 from datetime import date, datetime, timedelta
+from utils import spi_text
 
 
 def _num(v):
@@ -145,17 +146,17 @@ def build_insights(result, fc):
     if spi is not None:
         behind = round((1 - spi) * 100)
         if spi < 0.85:
-            out.append(('high', f'Significantly behind schedule (SPI {spi:.2f})',
+            out.append(('high', f'Significantly behind schedule (SPI {spi_text(spi)})',
                         f'The project is earning about {behind}% less value than planned for the time elapsed. '
                         f'Re-sequence or add resource to the critical path and build a recovery plan.'))
         elif spi < 0.95:
-            out.append(('med', f'Behind schedule (SPI {spi:.2f})',
+            out.append(('med', f'Behind schedule (SPI {spi_text(spi)})',
                         f'About {behind}% under the planned earn rate. Target the areas behind plan before the variance widens.'))
         elif spi < 1.0:
-            out.append(('low', f'Marginally behind schedule (SPI {spi:.2f})',
+            out.append(('low', f'Marginally behind schedule (SPI {spi_text(spi)})',
                         'A small shortfall against plan — monitor the critical path.'))
         else:
-            out.append(('low', f'On or ahead of schedule (SPI {spi:.2f})',
+            out.append(('low', f'On or ahead of schedule (SPI {spi_text(spi)})',
                         'Schedule performance is healthy; hold the plan and watch for new critical risks.'))
 
     # finish slip

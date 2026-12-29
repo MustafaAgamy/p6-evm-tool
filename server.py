@@ -1196,16 +1196,16 @@ class Handler(BaseHTTPRequestHandler):
             except Exception as eng_exc:
                 safe_result['engineering_p6'] = []
                 print(f'[evm] engineering skipped: {eng_exc}', file=sys.stderr)
-            # Baseline vs expected finish (from the finish milestone) for the dashboard
+            # Forecast / Baseline finish + Delay (Calendar days) - Decision 013 (Ibrahim 2026-12-29):
+            # each date is the LATEST of ANY activity (update / baseline), Delay = Baseline - Forecast
             try:
-                from p6_evm.report import find_finish_milestone
-                fm = find_finish_milestone(result)
-                if fm is not None:
-                    safe_result['expected_finish'] = fm['activity'].get('planned_finish')
-                    bl = data.baseline_by_id.get(fm['activity'].get('id'))
-                    safe_result['baseline_finish'] = bl['planned_finish'] if bl else None
-            except Exception:
-                pass
+                from p6_evm.schedule_view import project_finish_dates
+                fd = project_finish_dates(data)
+                safe_result['expected_finish'] = fd['forecast_finish']
+                safe_result['baseline_finish'] = fd['baseline_finish']
+                safe_result['delay_calendar_days'] = fd['delay_calendar_days']
+            except Exception as fd_exc:
+                print(f'[overview] finish dates skipped: {fd_exc}', file=sys.stderr)
 
             # ── View-only projections: Schedule (Gantt) rows + the WBS summary tree ──
             # JSON-safe (NOT the heavy/non-serialisable `records`); built by
@@ -1342,6 +1342,7 @@ class Handler(BaseHTTPRequestHandler):
                 'gap': safe_result.get('gap'),
                 'baseline_finish': safe_result.get('baseline_finish'),
                 'expected_finish': safe_result.get('expected_finish'),
+                'delay_calendar_days': safe_result.get('delay_calendar_days'),
                 'baseline_path': attached_bl,      # the attached baseline stays with the snapshot
                 'baseline_fields': baseline_fields(bl_info),   # what the stored numbers used
                 'has_embedded_baseline': safe_result.get('has_embedded_baseline'),
@@ -3242,6 +3243,7 @@ class Handler(BaseHTTPRequestHandler):
         result['gap'] = extras.get('gap')
         result['baseline_finish'] = extras.get('baseline_finish')
         result['expected_finish'] = extras.get('expected_finish')
+        result['delay_calendar_days'] = extras.get('delay_calendar_days')   # None = older snapshot
         result['has_embedded_baseline'] = extras.get('has_embedded_baseline')   # None = older snapshot (unknown)
         # Baseline: a snapshot stored since the one-resolver change carries what its stored
         # numbers used (embedded / attached / self) — nothing to re-parse. An older snapshot

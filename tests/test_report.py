@@ -87,7 +87,7 @@ def test_render_html_contains_data_date():
 
 def test_render_html_contains_spi():
     out = render_html(make_result(), make_meta())
-    assert '0.8000' in out   # formatted as .4f
+    assert '80.00%' in out   # SPI as a % (Decision 013)
 
 def test_render_html_escapes_category_name():
     result = make_result()

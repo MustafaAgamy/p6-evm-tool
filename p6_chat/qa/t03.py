@@ -277,7 +277,7 @@ def t03q03(F, role):
                          "CPLI (Critical Path Length Index) compares the critical-path length to the time left to "
                          "the finish — above 1.0 means the remaining plan is achievable, below means it isn't."],
                    advice=[K.go_deeper('Schedule Health Review', 'For CPLI and its grade')],
-                   evidence=[K.ev('EVM', 'SPI', K.ratio(F.get('spi')))])
+                   evidence=[K.ev('EVM', 'SPI', K.spi(F.get('spi')))])
     below = (ratio is not None and ratio < 1.0) or (ctf is not None and ctf < 0)
     if ratio is not None:
         head = (f"CPLI is **{K.ratio(ratio)}** — **{'below' if ratio < 1.0 else ('above' if ratio > 1.0 else 'at')}** 1.0. "
@@ -311,7 +311,7 @@ def t03q03(F, role):
                evidence=[K.ev('Critical path', 'CPLI', K.ratio(ratio) if ratio is not None else None),
                          K.ev('Critical path', 'Total float on path', K.wd(ctf) if ctf is not None else None),
                          K.ev('Critical path', 'Density grade', grade),
-                         K.ev('EVM', 'SPI', K.ratio(F.get('spi')))])
+                         K.ev('EVM', 'SPI', K.spi(F.get('spi')))])
 
 
 def t03q04(F, role):

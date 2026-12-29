@@ -75,7 +75,7 @@ def test_model_sections_parts_and_meta_from_the_evm_report():
     assert kinds['value.chart'] == 'visual'                 # data-export="image"
     assert kinds['category.table'] == 'table'
     vis = next(b for b in rep.all_blocks() if b.kind == 'visual' and b.part == 'value.chart')
-    assert vis.data_headers == ['Measure', 'Value (EGP)']
+    assert vis.data_headers == ['Measure', 'Value']        # Decision 013: no currency label
     assert vis.data_rows[0] == ['Planned Value (PV)', 412600000.0]
 
 
@@ -158,7 +158,7 @@ def test_docx_carries_every_table_cell_and_heading(tmp_path):
     for h in ('Project Progress — Planned vs Actual', 'Executive Dashboard',
               'Category Weights & Overall Progress', 'PV vs EV Gap Analysis — by Area'):
         assert h in text
-    for v in ('Construction', '95.0%', '34.5%', '32.77%', 'Overall', 'Silo A', 'Civil', '94%',
+    for v in ('Construction', '95.0%', '34.5%', '32.77%', 'Overall', 'Silo A', 'Civil', '94.00%',
               'SPI · SCHEDULE'):
         assert v in cells, v
     # CSS chart without Chrome → the numbers behind it, as a table

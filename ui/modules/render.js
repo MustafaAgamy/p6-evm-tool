@@ -1,5 +1,5 @@
 import { state }                                   from './state.js';
-import { fmtEGP, fmtDate, kpiColor, escapeHtml }  from './format.js';
+import { fmtEGP, fmtDate, fmtSPI, kpiColor, escapeHtml }  from './format.js';
 import { renderAudit, renderOosPanel, renderLagPanel, showChooser } from './audit.js';
 import { renderEvm }                                from './evm.js';
 import { renderCalendar, renderWeatherView }        from './calendar.js';
@@ -35,7 +35,7 @@ export function updateStatusLight(result) {
     cls = c;
     label = c === 'green' ? 'On Track' : c === 'amber' ? 'At Risk' : 'Behind';
     const dtxt = delay == null ? '' : delay > 0 ? ` · ${delay}d behind` : delay < 0 ? ` · ${-delay}d ahead` : ' · on time';
-    tip = `${label} — SPI ${spi.toFixed(2)}${dtxt}`;
+    tip = `${label} — SPI ${fmtSPI(spi)}${dtxt}`;
   }
   el.className = `shl ${cls}`;
   el.dataset.tooltip = tip;
@@ -145,7 +145,7 @@ export function renderHistory(history) {
     const delay    = h.delay;
     const delayTxt = delay != null ? `${delay}d` : '—';
     const delayCol = delay != null && delay > 0 ? 'color-red' : (delay != null && delay < 0 ? 'color-green' : '');
-    const spiTxt   = h.spi != null ? h.spi.toFixed(2) : '—';
+    const spiTxt   = fmtSPI(h.spi);
     const spiCol   = h.spi != null ? kpiColor(h.spi, 'index') : '';
     const pct      = h.construction_pct != null ? (h.construction_pct * 100) : null;
     return `
