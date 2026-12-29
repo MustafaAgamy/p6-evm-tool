@@ -350,7 +350,7 @@ def build(F, N, role):
     # ── verdict ─────────────────────────────────────────────────────────────────────────────────
     if d is None:
         head_line = (f"The finish is forecast for {fc}" if fc else "The forecast finish can't be read from this file") + \
-                    f"; its slip against baseline isn't derivable (SPI {K.ratio(spi)})."
+                    f"; its slip against baseline isn't derivable (SPI {K.spi(spi)})."
     elif behind:
         head_line = (f"{P['fname']} is forecast for {fc}, {K.wd(d)} past the {bl} baseline" if fc and bl else
                      f"The finish is about {K.wd(d)} (~{K.weeks(d)}) behind its baseline" + (f", forecast {fc}" if fc else ''))
@@ -369,11 +369,11 @@ def build(F, N, role):
             head_line += " I couldn't re-read the file this time, so milestone and look-ahead detail is limited."
     elif ahead:
         head_line = (f"Forecast finish {fc}, {K.wd(d)} ahead of the {bl} baseline" if fc and bl else
-                     f"The finish is about {K.wd(d)} ahead of its baseline") + f" (SPI {K.ratio(spi)})."
+                     f"The finish is about {K.wd(d)} ahead of its baseline") + f" (SPI {K.spi(spi)})."
         if keys_late:
             head_line += f" {len(keys_late)} of {len(keys)} key dates still sit behind their own baseline dates."
     else:
-        head_line = f"The finish is on its baseline date{(' (' + fc + ')') if fc else ''} (SPI {K.ratio(spi)})."
+        head_line = f"The finish is on its baseline date{(' (' + fc + ')') if fc else ''} (SPI {K.spi(spi)})."
 
     pills = [K.pill(f"Finish {fc} · {slip(d)}" if fc and d is not None else (K.signed(d) if d is not None else None),
                     'danger' if behind else ('success' if d is not None else 'neutral')),
@@ -387,7 +387,7 @@ def build(F, N, role):
              K.pill(f"{F.get('oos_count')} out-of-sequence ({F.get('critical_oos') or 0} critical)"
                     + (f" · {F.get('dangling_count')} dangling" if F.get('dangling_count') is not None else ''),
                     'warning' if (F.get('critical_oos') or 0) > 0 else 'neutral') if F.get('oos_count') is not None else None,
-             K.pill(f"SPI {K.ratio(spi)} · {K.pct(F.get('actual_pct'))} vs {K.pct(F.get('planned_pct'))}",
+             K.pill(f"SPI {K.spi(spi)} · {K.pct(F.get('actual_pct'))} vs {K.pct(F.get('planned_pct'))}",
                     'success' if (spi or 0) >= 1 else ('warning' if (spi or 0) >= 0.9 else 'danger'))
              if not nok and spi is not None else None]
 
@@ -451,12 +451,12 @@ def build(F, N, role):
                   f"would mean fitting {cpl} days of path work into {cpl + ptf}, about {round(-ptf / cpl * 100)}% compressed.")
         fp.append(c)
     if behind and spi and spi < 1 and fc:
-        fp.append(f"Quote {fc}, not an SPI projection. At {K.ratio(spi)} of the planned rate, a pace-based forecast "
+        fp.append(f"Quote {fc}, not an SPI projection. At {K.spi(spi)} of the planned rate, a pace-based forecast "
                   f"stretches the remaining work by about {round((1 / spi - 1) * 100)}% and lands well after {fc}. That "
                   "overshoots on a part-progressed job, where the remaining path sets the date rather than the average "
                   "pace. Use SPI only to confirm the direction: slipping, not recovering.")
     elif ahead and spi is not None:
-        fp.append(f"SPI {K.ratio(spi)} " + ("agrees in direction: work is being earned ahead of plan." if spi >= 1 else
+        fp.append(f"SPI {K.spi(spi)} " + ("agrees in direction: work is being earned ahead of plan." if spi >= 1 else
                   "points the other way (work earned below plan) — the network date leads, but watch that the gain "
                   "isn't coming from float that later work will need."))
     s_fin = K.sec('Forecast finish and how late', *fp)
@@ -883,7 +883,7 @@ def build(F, N, role):
                    "the chain; the full list needs the Schedule view filter. " if s_quiet else '')
                 + ("The look-ahead filters the chain, key dates and client inputs to the next three weeks. " if s_look else '')
                 + ("The file carries no contract milestones, so breach and delay damages can't be assessed. " if no_contract else '')
-                + (f"The EVM time check divides the remaining work by SPI {K.ratio(spi)}; it's an approximation, quoted for "
+                + (f"The EVM time check divides the remaining work by SPI {K.spi(spi)}; it's an approximation, quoted for "
                    "direction only." if spi else ''))
     top_in = sorted(late_open, key=lambda x: (x.get('tf') if x.get('tf') is not None else 0))[:4]
     up_zero_all = [x for x in other_open if x.get('tf') is not None and x['tf'] <= 0 and dt(x.get('finish'))

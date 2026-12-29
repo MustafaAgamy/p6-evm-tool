@@ -455,10 +455,10 @@ def b08(a, F, N):          # cost & EVM
         word = 'over' if (cpi or 1) < 0.98 else ('under' if (cpi or 1) > 1.02 else 'on')
         why = [f"CPI is {K.ratio(cpi)}: the work done has cost {'more' if word == 'over' else 'less' if word == 'under' else 'about what'} "
                f"{'than' if word != 'on' else ''} its budget{'' if word != 'on' else ' allowed'}."]
-        do1 = f"Report cost as running {word} budget (CPI {K.ratio(cpi)}), and the schedule as SPI {K.ratio(spi)}."
+        do1 = f"Report cost as running {word} budget (CPI {K.ratio(cpi)}), and the schedule as SPI {K.spi(spi)}."
         do2 = "Check that the actual cost in P6 is complete up to the data date before you forecast the final cost."
     return _mk(prob,
-               [f"SPI is {K.ratio(spi)}: for every 1.00 of work planned, {K.ratio(spi)} was done.",
+               [f"SPI is {K.spi(spi)}: of the work planned by now, {K.spi(spi)} has been done.",
                 (f"**{grp['code']}** holds {K.pct(grp.get('pct_of_gap'), 0)} of the work that is behind ({_money(grp.get('gap'))})."
                  if grp and gap > 0 else ''),
                 f_driver(F)],

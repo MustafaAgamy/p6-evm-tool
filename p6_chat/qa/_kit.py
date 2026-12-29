@@ -72,6 +72,12 @@ def ratio(x, dp=2):
     return '—' if v is None else f"{v:.{dp}f}"
 
 
+def spi(x):
+    """SPI as a PERCENTAGE everywhere in the tool (Decision 013) -> '64.16%'. None -> '—'."""
+    v = _n(x)
+    return '—' if v is None else f"{v * 100:.2f}%"
+
+
 def money(x):
     """Cost value -> '562,725,980'. None -> '—'."""
     v = _n(x)
@@ -107,10 +113,10 @@ def spi_verdict(F):
     if p is None:
         return ('unknown', "the progress rate versus plan isn't derivable in this update")
     if p >= 100:
-        return ('at or ahead of plan', f"work is being earned at about **{p}%** of the planned rate (SPI ≈ {ratio(F.get('spi'))}) — on or ahead of the planned pace")
+        return ('at or ahead of plan', f"work is being earned at about **{p}%** of the planned rate (SPI ≈ {spi(F.get('spi'))}) — on or ahead of the planned pace")
     if p >= 90:
-        return ('slightly behind', f"work is being earned at about **{p}%** of the planned rate (SPI ≈ {ratio(F.get('spi'))}) — a little under plan")
-    return ('behind', f"work is being earned at about **{p}%** of the planned rate (SPI ≈ {ratio(F.get('spi'))}) — materially under the planned pace")
+        return ('slightly behind', f"work is being earned at about **{p}%** of the planned rate (SPI ≈ {spi(F.get('spi'))}) — a little under plan")
+    return ('behind', f"work is being earned at about **{p}%** of the planned rate (SPI ≈ {spi(F.get('spi'))}) — materially under the planned pace")
 
 
 def worst_line(F):

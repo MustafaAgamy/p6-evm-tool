@@ -6,7 +6,7 @@
 // what-moved buckets, the milestone trend and exports are added by later sections.
 import { state }      from './state.js';
 import { showError }  from './render.js';
-import { escapeHtml, dateText } from './format.js';
+import { escapeHtml, dateText, fmtSPI } from './format.js';
 import { getSavedMode } from './appearance.js';
 import { showReportPreview } from './preview.js';
 import { revealAndRun, revealStage, followRunStages } from './featurereveal.js';
@@ -176,7 +176,9 @@ function _kpi(label, value, sub, cls) {
 }
 
 const _shortDD = d => (d || '').replace(/-\d{4}$/, '');           // 30-Jun-2026 → 30-Jun
-const _spiTxt = v => (v == null ? '—' : Math.round(v * 100) + '%');   // SPI as a whole percentage
+const _spiTxt = v => fmtSPI(v);   // SPI as a percentage to 2 decimals (Decision 013)
+// an SPI change in percentage points - +1.67%
+const _spiVar = v => (v == null ? '—' : `${v > 0 ? '+' : (v < 0 ? '−' : '')}${Math.abs(v * 100).toFixed(2)}%`);
 const _wdTxt = v => (v == null ? '—' : `${v} wd`);
 
 // A Previous → Current → Variance strip. `good` colours the variance cell (green/red).
@@ -212,7 +214,7 @@ function _dashboard(report) {
   let spi = '';
   if (s.prev_spi != null || s.curr_spi != null) {
     const v = s.spi_variance, good = v == null ? true : v >= 0;
-    const vs = v == null ? '—' : `${v > 0 ? '▲ +' : (v < 0 ? '▼ ' : '• ')}${Math.round(v * 100)}%`;
+    const vs = v == null ? '—' : `${v > 0 ? '▲ ' : (v < 0 ? '▼ ' : '• ')}${_spiVar(v)}`;
     spi = `<div class="per-striplabel">Schedule Performance Index (SPI)</div>` +
       _trendStrip('Previous SPI', pw, _spiTxt(s.prev_spi), 'Current SPI', cw, _spiTxt(s.curr_spi), vs, good,
         v == null ? '' : (good ? 'SPI improved' : 'SPI worsened'));
@@ -324,7 +326,6 @@ function _evHtml(report) {
   const s = report.summary || {};
   if (!_byCost(report) || s.ev_now == null || s.ev_prev == null) return '';
   const pdd = report.data_date_prev || '—', cdd = report.data_date_now || '—', pe = s.period_earned;
-  const f2 = v => (v == null ? '—' : v.toFixed(2));
   const tile = (k, v, f, cls) => `<div class="kpi"><div class="k">${escapeHtml(k)}</div><div class="v ${cls || ''}">${v}</div><div class="per-kpi-sub mut">${escapeHtml(f)}</div></div>`;
   const vcell = (txt, good) => `<td class="num">${good == null ? txt : `<span class="${good ? 'per-slip-good' : 'per-slip-bad'}">${txt}</span>`}</td>`;
   const row = (l, a, b, v, bold) => `<tr><td>${bold ? `<b>${l}</b>` : l}</td><td class="num mono">${a}</td><td class="num mono">${b}</td>${v}</tr>`;
@@ -348,7 +349,7 @@ function _evHtml(report) {
       ${row('Planned Value', _money(s.pv_prev), _money(s.pv_now), vcell(_signNum(s.pv_variance)))}
       ${row('Performance % (Earned Value ÷ Budget)', `${s.actual_prev}%`, `${s.actual_now}%`, vcell(_signPct(pe), (pe || 0) >= 0), true)}
       ${row('Planned %', `${s.planned_prev}%`, `${s.planned_now}%`, vcell(_signPct(s.planned_variance)))}
-      ${row('SPI (Earned Value ÷ Planned Value)', f2(s.prev_spi), f2(s.curr_spi), vcell(spv == null ? '—' : (spv > 0 ? '+' : '') + spv.toFixed(2), spv == null ? null : spv >= 0))}
+      ${row('SPI % (Earned Value ÷ Planned Value × 100)', fmtSPI(s.prev_spi), fmtSPI(s.curr_spi), vcell(_spiVar(spv), spv == null ? null : spv >= 0))}
       ${row('Forecast finish', escapeHtml(s.forecast_finish_prev || '—'), escapeHtml(s.forecast_finish_now || '—'), vcell(slipTxt, slip == null ? null : slip <= 0))}
       </tbody></table></div>${reading}
     <div class="cmp-foot"><b>Where each figure is in P6:</b> Earned Value = the sum of the column “Earned Value Cost” (each activity's Performance % Complete × its baseline budget); Budget = “Budget At Completion”, the baseline's Budgeted Total Cost; Performance % = one ÷ the other. Planned Value, Planned % and SPI are worked out by the tool from the baseline dates and budget — P6 does not write them into the exported file, so its own “Planned Value Cost” can differ slightly.</div>

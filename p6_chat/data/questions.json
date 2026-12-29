@@ -22,7 +22,7 @@
             "pd",
             "commercial"
           ],
-          "answer_full": "Behind on time, marginally over on cost. SPI is 0.66 — you're earning about two-thirds of the value you planned to by this data date, so roughly a third of the planned progress hasn't landed. CPI 0.94 means every dollar spent is buying 94 cents of work — a modest overspend, not the headline. The story here is schedule, not money: the jetty is dragging the whole terminal. Don't let a near-1.0 CPI reassure anyone while SPI sits in the 0.6s."
+          "answer_full": "Behind on time, marginally over on cost. SPI is 65.83% — you're earning about two-thirds of the value you planned to by this data date, so roughly a third of the planned progress hasn't landed. CPI 0.94 means every dollar spent is buying 94 cents of work — a modest overspend, not the headline. The story here is schedule, not money: the jetty is dragging the whole terminal. Don't let a near-1.0 CPI reassure anyone while SPI sits in the 0.6s."
         },
         {
           "id": "t00q01",
@@ -148,7 +148,7 @@
             "plmgr",
             "pd"
           ],
-          "answer_full": "To call the trend I need last month's update loaded — Update vs Update reads the SPI and forecast-finish movement between two snapshots, and I won't invent a prior figure I don't have. On this single snapshot I can't yet say we're recovering or eroding. What I can say: SPI 0.66 with the jetty at TF −18 is a deep hole that doesn't self-correct — without a recovery intervention the next update almost certainly reads worse. Load the previous update and I'll quantify the direction properly."
+          "answer_full": "To call the trend I need last month's update loaded — Update vs Update reads the SPI and forecast-finish movement between two snapshots, and I won't invent a prior figure I don't have. On this single snapshot I can't yet say we're recovering or eroding. What I can say: SPI 65.83% with the jetty at TF −18 is a deep hole that doesn't self-correct — without a recovery intervention the next update almost certainly reads worse. Load the previous update and I'll quantify the direction properly."
         },
         {
           "id": "t00q08",
@@ -643,7 +643,7 @@
             "plmgr",
             "contracts"
           ],
-          "answer_full": "Because they measure different things. SPI 0.66 is a cost-weighted average across all 1,503 activities, so it blends your on-track engineering and procurement in with the lagging jetty. The finish date is driven only by the critical chain, the jetty at TF -18 wd, which is why it shows +47 wd. Non-critical progress can prop SPI up while the date still slips. For the completion date, trust the critical path; use SPI for overall performance, not timing."
+          "answer_full": "Because they measure different things. SPI 65.83% is a cost-weighted average across all 1,503 activities, so it blends your on-track engineering and procurement in with the lagging jetty. The finish date is driven only by the critical chain, the jetty at TF -18 wd, which is why it shows +47 wd. Non-critical progress can prop SPI up while the date still slips. For the completion date, trust the critical path; use SPI for overall performance, not timing."
         },
         {
           "id": "t02q10",
@@ -719,7 +719,7 @@
             "pd",
             "contracts"
           ],
-          "answer_full": "Yes, Reporting Studio composes it into one pack, PDF/Word plus an Excel export. I'd assemble the headline (SPI 0.66, +47 wd, forecast ~20 Apr 2027 vs baseline 9 Feb 2027), the driving path through the jetty at TF -18 wd, the Consultant Review but-for confirming the slip is genuine with no logic or lag manipulation, and the recovery what-ifs (night shift ~+6 wd, second piling crew ~+4 wd). Frame it as delay indicators for your claims consultant, evidence, never an entitlement conclusion."
+          "answer_full": "Yes, Reporting Studio composes it into one pack, PDF/Word plus an Excel export. I'd assemble the headline (SPI 65.83%, +47 wd, forecast ~20 Apr 2027 vs baseline 9 Feb 2027), the driving path through the jetty at TF -18 wd, the Consultant Review but-for confirming the slip is genuine with no logic or lag manipulation, and the recovery what-ifs (night shift ~+6 wd, second piling crew ~+4 wd). Frame it as delay indicators for your claims consultant, evidence, never an entitlement conclusion."
         }
       ]
     },
@@ -789,7 +789,7 @@
             "plmgr",
             "planner"
           ],
-          "answer_full": "Below 1.0. With total float at -18 wd on the critical path, CPLI is under one — the remaining plan isn't achievable as-is and I need to buy back roughly 18 wd on the jetty chain just to lift CPLI back to 1.0. On the trend, one update only gives me today's value, not a reliable direction. Load two or three consecutive updates and I'll show you whether it's clawing back or eroding. Given SPI is only 0.66, I'd assume it's still deteriorating until an update proves otherwise."
+          "answer_full": "Below 1.0. With total float at -18 wd on the critical path, CPLI is under one — the remaining plan isn't achievable as-is and I need to buy back roughly 18 wd on the jetty chain just to lift CPLI back to 1.0. On the trend, one update only gives me today's value, not a reliable direction. Load two or three consecutive updates and I'll show you whether it's clawing back or eroding. Given SPI is only 65.83%, I'd assume it's still deteriorating until an update proves otherwise."
         },
         {
           "id": "t03q04",
@@ -1321,7 +1321,7 @@
             "plmgr",
             "planner"
           ],
-          "answer_full": "Validate this before you trust any EVM or delay figure — garbage in, garbage out. The Update Analysis checks the classic tells: progress with no actual start, completed work missing actual dates, remaining duration left on finished activities. Data date is current at 19 Jul 2026, so no stale-date distortion. The 12 out-of-sequence items are the main statusing flag to reconcile. Clear those and the SPI 0.66 / +47-day read stands on solid data. Never report numbers off an unvalidated update."
+          "answer_full": "Validate this before you trust any EVM or delay figure — garbage in, garbage out. The Update Analysis checks the classic tells: progress with no actual start, completed work missing actual dates, remaining duration left on finished activities. Data date is current at 19 Jul 2026, so no stale-date distortion. The 12 out-of-sequence items are the main statusing flag to reconcile. Clear those and the SPI 65.83% / +47-day read stands on solid data. Never report numbers off an unvalidated update."
         },
         {
           "id": "t06q05",
@@ -1763,7 +1763,7 @@
             "planner",
             "contracts"
           ],
-          "answer_full": "Read the exec summary and driver bridge together and the answer is: genuine. The finish moved to ~20 Apr 2027, +47 wd, and the analysis found no logic, lag, constraint or calendar manipulation behind it — this is real execution loss at the jetty, SPI 0.66, 40.4% actual against 61.4% planned. Hold that honest position; don't dress it up. Your credible recovery case is the jetty night shift (~+6 wd) plus a second piling crew (~+4 wd), both P6-verified — that's the real re-plan."
+          "answer_full": "Read the exec summary and driver bridge together and the answer is: genuine. The finish moved to ~20 Apr 2027, +47 wd, and the analysis found no logic, lag, constraint or calendar manipulation behind it — this is real execution loss at the jetty, SPI 65.83%, 40.4% actual against 61.4% planned. Hold that honest position; don't dress it up. Your credible recovery case is the jetty night shift (~+6 wd) plus a second piling crew (~+4 wd), both P6-verified — that's the real re-plan."
         },
         {
           "id": "t07q13",
@@ -1799,7 +1799,7 @@
             "planner",
             "contracts"
           ],
-          "answer_full": "Update vs Update gives you the period delta on the driving path plus reported progress, and you cross-check earned value against it. Overall the job sits at 40.4% actual against 61.4% planned — about 21 points behind, SPI 0.66 — so there's no room for optimistic claiming. If reported EV outran what the critical-path activities physically achieved this window, that's your overstatement flag; watch the jetty front hardest. Also review the 12 out-of-sequence activities, which can make period progress read better than it truly is."
+          "answer_full": "Update vs Update gives you the period delta on the driving path plus reported progress, and you cross-check earned value against it. Overall the job sits at 40.4% actual against 61.4% planned — about 21 points behind, SPI 65.83% — so there's no room for optimistic claiming. If reported EV outran what the critical-path activities physically achieved this window, that's your overstatement flag; watch the jetty front hardest. Also review the 12 out-of-sequence activities, which can make period progress read better than it truly is."
         },
         {
           "id": "t07q15",
@@ -1841,7 +1841,7 @@
             "pd",
             "commercial"
           ],
-          "answer_full": "By the 19 Jul data date you've earned about two-thirds of the value you planned to — SPI 0.66. In progress terms that's 40.4% actually earned against 61.4% planned, a 21-point hole. That gap isn't spread evenly: engineering and procurement are broadly on plan, so nearly all the missing value sits in the Marine & Jetty works. Treat the shortfall as a jetty-execution problem, not a whole-project one."
+          "answer_full": "By the 19 Jul data date you've earned about two-thirds of the value you planned to — SPI 65.83%. In progress terms that's 40.4% actually earned against 61.4% planned, a 21-point hole. That gap isn't spread evenly: engineering and procurement are broadly on plan, so nearly all the missing value sits in the Marine & Jetty works. Treat the shortfall as a jetty-execution problem, not a whole-project one."
         },
         {
           "id": "t08q01",
@@ -1859,7 +1859,7 @@
             "pd",
             "commercial"
           ],
-          "answer_full": "Both variances are negative. Schedule variance (EV−PV) is the big one — at SPI 0.66 you've under-earned by roughly a third of this period's planned value, driven almost entirely by the jetty. Cost variance (EV−AC) is milder: CPI 0.94 says you're spending about 6% more than you're earning. The dashboard and Excel export carry the exact dollar figures per discipline; the story is a schedule problem first, a modest cost-efficiency problem second."
+          "answer_full": "Both variances are negative. Schedule variance (EV−PV) is the big one — at SPI 65.83% you've under-earned by roughly a third of this period's planned value, driven almost entirely by the jetty. Cost variance (EV−AC) is milder: CPI 0.94 says you're spending about 6% more than you're earning. The dashboard and Excel export carry the exact dollar figures per discipline; the story is a schedule problem first, a modest cost-efficiency problem second."
         },
         {
           "id": "t08q02",
@@ -1953,7 +1953,7 @@
             "pd",
             "commercial"
           ],
-          "answer_full": "Re-deriving it. P6's XML doesn't export a Schedule% or a Planned Value curve, so the tool rebuilds the planned side from the baseline dates and the loaded budget — a sound approximation, not a number lifted straight from P6. Actual cost and earned value come from the loaded costs directly. So treat SPI 0.66 as directional; for the hard schedule position lean on the P6 F9 delay of +47 working days, which is computed, not re-derived."
+          "answer_full": "Re-deriving it. P6's XML doesn't export a Schedule% or a Planned Value curve, so the tool rebuilds the planned side from the baseline dates and the loaded budget — a sound approximation, not a number lifted straight from P6. Actual cost and earned value come from the loaded costs directly. So treat SPI 65.83% as directional; for the hard schedule position lean on the P6 F9 delay of +47 working days, which is computed, not re-derived."
         },
         {
           "id": "t08q07",
@@ -2009,7 +2009,7 @@
             "pd",
             "commercial"
           ],
-          "answer_full": "Reporting Studio does this in one pass. Compose the one-pager with the KPI tiles (SPI 0.66, CPI 0.94, 40.4% vs 61.4%, +47 wd), the planned-vs-actual S-curve and the per-discipline BAC/AC table, then export the same content to Excel — one row per category so the client's cost team can pivot it. Lead the page with a single line: 21 points behind, driven by the jetty, cost efficiency broadly holding. Keep the numbers straight off this snapshot."
+          "answer_full": "Reporting Studio does this in one pass. Compose the one-pager with the KPI tiles (SPI 65.83%, CPI 0.94, 40.4% vs 61.4%, +47 wd), the planned-vs-actual S-curve and the per-discipline BAC/AC table, then export the same content to Excel — one row per category so the client's cost team can pivot it. Lead the page with a single line: 21 points behind, driven by the jetty, cost efficiency broadly holding. Keep the numbers straight off this snapshot."
         },
         {
           "id": "t08q10",
@@ -2069,7 +2069,7 @@
         },
         {
           "id": "t08q13",
-          "q": "My cost-based SPI will drift back toward 1.0 as I near completion even while running late — give me a time-based / earned-schedule read of schedule performance instead.",
+          "q": "My cost-based SPI will drift back toward 100% as I near completion even while running late — give me a time-based / earned-schedule read of schedule performance instead.",
           "grounds": "GAP — delay-in-working-days is the partial time-based counterpart; a formal earned-schedule SPI(t) index/trend is not produced",
           "status": "gap",
           "answer_sketch": "Not produced: the tool gives cost-based SPI (a known-unreliable late-stage indicator) and delay in working days, not an earned-schedule SPI(t) index or its trend.",
@@ -2221,7 +2221,7 @@
             "tom",
             "cm"
           ],
-          "answer_full": "It's production, not sequencing. SPI 0.66 is being dragged by the marine/jetty front — pile-driving is running below planned output — while engineering and procurement are broadly on track. Sequencing is basically sound: only 12 out-of-sequence and no baseline manipulation detected. Worst discipline is Marine & Jetty Works, ~18 wd behind on the governing path (TF -18), with Silo Structure second at ~9 wd (TF -9). So the pressure this week is manpower/productivity at the jetty, not re-logic."
+          "answer_full": "It's production, not sequencing. SPI 65.83% is being dragged by the marine/jetty front — pile-driving is running below planned output — while engineering and procurement are broadly on track. Sequencing is basically sound: only 12 out-of-sequence and no baseline manipulation detected. Worst discipline is Marine & Jetty Works, ~18 wd behind on the governing path (TF -18), with Silo Structure second at ~9 wd (TF -9). So the pressure this week is manpower/productivity at the jetty, not re-logic."
         },
         {
           "id": "t09q07",
@@ -2335,7 +2335,7 @@
             "pm",
             "cm"
           ],
-          "answer_full": "Manage this one by package, not just by engineering/procurement/construction. Rank each sub's activities planned-vs-actual by activity code and WBS. On this job the answer's clear: the marine/jetty package is your worst performer — about 18 wd behind, float -18, sitting on the governing path, so that's where the pressure goes this week. Silo Structure is second, ~9 wd behind (TF -9) and about to turn critical. Engineering and procurement are broadly on plan. Overall SPI 0.66, 40.4% actual vs 61.4% planned. Push the jetty sub first, silo second."
+          "answer_full": "Manage this one by package, not just by engineering/procurement/construction. Rank each sub's activities planned-vs-actual by activity code and WBS. On this job the answer's clear: the marine/jetty package is your worst performer — about 18 wd behind, float -18, sitting on the governing path, so that's where the pressure goes this week. Silo Structure is second, ~9 wd behind (TF -9) and about to turn critical. Engineering and procurement are broadly on plan. Overall SPI 65.83%, 40.4% actual vs 61.4% planned. Push the jetty sub first, silo second."
         },
         {
           "id": "t10q01",
@@ -2399,7 +2399,7 @@
             "plmgr",
             "cm"
           ],
-          "answer_full": "Right now the handover date isn't being driven by commissioning — it's the Marine & Jetty works (pile-driving to deck to fenders, TF -18 wd) sitting on the governing path. But don't relax: the whole T&C tail hangs off that chain, so every day the jetty loses pushes commissioning start right into the handover milestone. Isolate the commissioning category in EVM and track it as its own front now. Overall SPI 0.66 is a jetty story today, but as construction closes out that tail becomes what governs — get ahead of it."
+          "answer_full": "Right now the handover date isn't being driven by commissioning — it's the Marine & Jetty works (pile-driving to deck to fenders, TF -18 wd) sitting on the governing path. But don't relax: the whole T&C tail hangs off that chain, so every day the jetty loses pushes commissioning start right into the handover milestone. Isolate the commissioning category in EVM and track it as its own front now. Overall SPI 65.83% is a jetty story today, but as construction closes out that tail becomes what governs — get ahead of it."
         },
         {
           "id": "t11q01",
@@ -2477,7 +2477,7 @@
             "plmgr",
             "tom"
           ],
-          "answer_full": "Split it out — don't let the design office wear the field's delay. Overall the job is SPI 0.66, 40.4% actual vs 61.4% planned, but that ~21-point deficit lives in Marine & Jetty Works (~18 wd behind, TF -18), not engineering. Filter EVM/Update Analysis to the design category and you'll see its own SPI and Schedule% sitting close to plan. Report engineering's number separately so the client reads the real story: the problem is site execution at the jetty, not the drawings."
+          "answer_full": "Split it out — don't let the design office wear the field's delay. Overall the job is SPI 65.83%, 40.4% actual vs 61.4% planned, but that ~21-point deficit lives in Marine & Jetty Works (~18 wd behind, TF -18), not engineering. Filter EVM/Update Analysis to the design category and you'll see its own SPI and Schedule% sitting close to plan. Report engineering's number separately so the client reads the real story: the problem is site execution at the jetty, not the drawings."
         },
         {
           "id": "t12q01",
@@ -3283,7 +3283,7 @@
             "plmgr",
             "pd"
           ],
-          "answer_full": "Compose it in Reporting Studio and lead with the verdict, not a data dump. Headline: we're ~21 points behind (40.4% actual vs 61.4% planned), SPI 0.66, forecasting ~20 Apr 2027 against a 9 Feb 2027 baseline — +47 working days. One cause line (the jetty), one recovery line (night shift ~+6 wd, second piling crew ~+4 wd, both P6-verified), one ask of the board. Keep money qualitative. Boards want the decision, not every metric."
+          "answer_full": "Compose it in Reporting Studio and lead with the verdict, not a data dump. Headline: we're ~21 points behind (40.4% actual vs 61.4% planned), SPI 65.83%, forecasting ~20 Apr 2027 against a 9 Feb 2027 baseline — +47 working days. One cause line (the jetty), one recovery line (night shift ~+6 wd, second piling crew ~+4 wd, both P6-verified), one ask of the board. Keep money qualitative. Boards want the decision, not every metric."
         },
         {
           "id": "t16q02",
@@ -3373,7 +3373,7 @@
             "plmgr",
             "pd"
           ],
-          "answer_full": "\"At data date 19 Jul 2026 the project is 40.4% complete against a planned 61.4% — roughly 21 points behind, SPI 0.66, CPI 0.94. P6 forecasts completion ~20 Apr 2027 versus the 9 Feb 2027 baseline, +47 working days. The slip is driven by Marine & Jetty Works (~18 wd behind, total float -18); engineering and procurement remain broadly on plan. Recovery via a jetty night shift and a second piling crew is under evaluation, recovering ~10 working days on verified dates.\" Reporting Studio composes this straight from the live numbers."
+          "answer_full": "\"At data date 19 Jul 2026 the project is 40.4% complete against a planned 61.4% — roughly 21 points behind, SPI 65.83%, CPI 0.94. P6 forecasts completion ~20 Apr 2027 versus the 9 Feb 2027 baseline, +47 working days. The slip is driven by Marine & Jetty Works (~18 wd behind, total float -18); engineering and procurement remain broadly on plan. Recovery via a jetty night shift and a second piling crew is under evaluation, recovering ~10 working days on verified dates.\" Reporting Studio composes this straight from the live numbers."
         },
         {
           "id": "t16q07",
@@ -3409,7 +3409,7 @@
             "plmgr",
             "pd"
           ],
-          "answer_full": "Honestly, the tool can't auto-generate a RAG scorecard yet — automatic red-amber-green scoring isn't a shipped control. I can hand you the ingredients that decide the colours — SPI 0.66 and +47 wd (a hard red on schedule), CPI 0.94 (amber on cost), and the DCMA logic-quality read — and you'd set the thresholds and colour them manually for the committee. A standing RAG control keyed off EVM and health thresholds would need building before it's one click."
+          "answer_full": "Honestly, the tool can't auto-generate a RAG scorecard yet — automatic red-amber-green scoring isn't a shipped control. I can hand you the ingredients that decide the colours — SPI 65.83% and +47 wd (a hard red on schedule), CPI 0.94 (amber on cost), and the DCMA logic-quality read — and you'd set the thresholds and colour them manually for the committee. A standing RAG control keyed off EVM and health thresholds would need building before it's one click."
         },
         {
           "id": "t16q09",

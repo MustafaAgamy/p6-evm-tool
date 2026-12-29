@@ -2,6 +2,7 @@ import html
 
 import report_theme
 from utils import APP_NAME
+from utils import spi_text
 
 
 def find_finish_milestone(result):
@@ -188,7 +189,7 @@ def render_html(result, meta, audit=None, theme='light'):
         <div class="kpi"><div class="label">Planned Value</div><div class="value">{pv:,.0f}</div></div>
         <div class="kpi"><div class="label">Earned Value</div><div class="value">{ev:,.0f}</div></div>
         <div class="kpi"><div class="label">Actual Cost</div><div class="value">{ac:,.0f}</div></div>
-        <div class="kpi"><div class="label">SPI</div><div class="value">{spi:.4f}</div></div>
+        <div class="kpi"><div class="label">SPI</div><div class="value">{spi_text(spi)}</div></div>
         <div class="kpi"><div class="label">CPI</div><div class="value">{cpi:.4f}</div></div>
         <div class="kpi"><div class="label">Variance</div><div class="value">{variance:,.0f}</div></div>
       </div>

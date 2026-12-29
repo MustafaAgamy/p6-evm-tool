@@ -28,6 +28,7 @@ from p6_chat.qa import _kit as K
 
 # number/phrase helpers re-exported so builders import one kit
 wd, weeks, pct, ratio, money = K.wd, K.weeks, K.pct, K.ratio, K.money
+spi = K.spi          # SPI as a % (Decision 013)
 delay_phrase, spi_verdict, main_driver = K.delay_phrase, K.spi_verdict, K.main_driver
 
 TONES = ('danger', 'warning', 'success', 'accent', 'neutral')

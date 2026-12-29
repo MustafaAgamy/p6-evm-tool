@@ -379,7 +379,7 @@ def build(F, N, role):
     elif d is not None:
         head = (no_chain(v) + "; on the stored numbers the finish is "
                 + (f"about {K.wd(d)} late" if behind else (f"ahead, with about {K.wd(d)} of float to completion" if d < 0 else 'on its date'))
-                + f" (SPI {K.ratio(F.get('spi'))}).")
+                + f" (SPI {K.spi(F.get('spi'))}).")
     else:
         head = no_chain(v) + ", and the stored numbers don't carry the finish slip."
     if bipolar:

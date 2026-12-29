@@ -7,12 +7,28 @@ export function escapeHtml(s) {
     .replace(/"/g, '&quot;');
 }
 
+// Money in short form (652.6M / 1.33B). NO currency label anywhere (Decision 013): the currency a
+// P6 file names is not reliable - P6's base currency reads 'US Dollar' even on EGP / Euro projects.
+// (The name is kept so every caller follows.)
 export function fmtEGP(n) {
   if (n == null) return '—';
   const abs = Math.abs(n);
-  if (abs >= 1e9) return `EGP ${(n / 1e9).toFixed(2)}B`;
-  if (abs >= 1e6) return `EGP ${(n / 1e6).toFixed(1)}M`;
-  return `EGP ${Math.round(n).toLocaleString()}`;
+  if (abs >= 1e9) return `${(n / 1e9).toFixed(2)}B`;
+  if (abs >= 1e6) return `${(n / 1e6).toFixed(1)}M`;
+  return `${Math.round(n).toLocaleString('en-US')}`;
+}
+
+// Money in full to 2 decimals, no currency label - 652,633,400.05 (Overview PV / EV, so the figure
+// can be checked against P6 to the last digit).
+export function fmtMoney(n) {
+  if (n == null || !Number.isFinite(Number(n))) return '—';
+  return Number(n).toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+}
+
+// SPI as a PERCENTAGE everywhere in the tool (Decision 013): EV / PV x 100 to 2 decimals - 64.16%.
+export function fmtSPI(v) {
+  if (v == null || !Number.isFinite(Number(v))) return '—';
+  return `${(Number(v) * 100).toFixed(2)}%`;
 }
 
 // ONE date style in every feature's result (comment 46): 03-Dec.2026 (fixed English month

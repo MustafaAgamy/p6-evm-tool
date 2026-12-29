@@ -74,10 +74,11 @@ def test_overview_mirrors_the_three_screen_sections(tmp_path):
     for title in ('Project Summary', 'Key Indicators', 'Progress by Category'):
         assert title in text
     # header chips → summary rows
-    for field in ('WBS categories', 'Activities', 'Calendars'):
+    for field in ('WBS categories', 'Activities'):
         assert field in text
+    assert 'Calendars' not in text                # Decision 013: the calendars chip is removed
     # KPI labels (screen order) and a category name
-    for label in ('SPI · schedule', 'Planned %', 'Actual %', 'Planned value', 'Earned value'):
+    for label in ('SPI · schedule %', 'Planned %', 'Actual %', 'Planned value', 'Earned value'):
         assert label in text
     assert 'CPI' not in text                      # owner comment 93: no CPI on the Overview
     assert 'Construction' in text and 'manual override' in text
@@ -88,22 +89,22 @@ def test_overview_keeps_numbers_numeric(tmp_path):
     count and Planned Value must be computable in Excel."""
     p = _report(tmp_path / 'ov.xlsx')
     text = _worksheets_text(p)
-    assert '<v>0.92</v>' in text          # SPI kept numeric (2 dp)
+    assert '<v>92.0</v>' in text or '<v>92</v>' in text   # SPI numeric as a % (Decision 013: 0.92 -> 92)
     assert '<v>1320</v>' in text          # activity count numeric
     assert '<v>243805397</v>' in text     # Planned Value numeric
-    assert '<v>14</v>' in text            # Delay days numeric
+    assert '<v>-14</v>' in text           # Delay (Calendar days) numeric: 06-May - 20-May = -14
     assert '<v>42.35</v>' in text         # Overall planned % = 0.4235 → 42.35 numeric
 
 
 def test_overview_delay_fallback_from_finishes(tmp_path):
-    """When delay_days is absent, Delay = expected_finish − baseline_finish in days
-    (matches renderOverview's fallback) — here 2027-05-20 − 2027-05-06 = 14."""
+    """Delay (Calendar days) = Baseline finish − Forecast finish (Decision 013) — here
+    2027-05-06 − 2027-05-20 = −14 (late is negative)."""
     r = _result()
     r.pop('delay_days')
     sheets = overview_excel({'result': r})
     p = tmp_path / 'ov2.xlsx'
     write_sections_xlsx(str(p), sheets)
-    assert '<v>14</v>' in _worksheets_text(p)
+    assert '<v>-14</v>' in _worksheets_text(p)
 
 
 def test_overview_empty_data_no_crash(tmp_path):
@@ -131,7 +132,7 @@ def test_overview_uses_the_cost_loaded_figures_and_the_picked_grouping(tmp_path)
     blocks = overview_excel({'result': r, 'progress_group': 'code:Type of Works'})[0]['blocks']
     kpi = {row[0]: row[1] for row in blocks[1]['rows']}
     assert kpi['Planned %'] == 61.42 and kpi['Actual %'] == 40.43
-    assert kpi['SPI · schedule'] == 0.66 and kpi['Planned value'] == 614.2
+    assert kpi['SPI · schedule %'] == 65.83 and kpi['Planned value'] == 614.2
     assert '794 cost-loaded activities' in blocks[1]['note']
     assert blocks[2]['title'] == 'Progress by Type of Works' and blocks[2]['rows'][0][:4] == ['Civil Works', 4, 65.0, 43.0]
     assert overview_excel({'result': r})[0]['blocks'][2]['title'] == 'Progress by WBS'

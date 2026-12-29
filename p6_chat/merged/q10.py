@@ -231,7 +231,7 @@ def build(F, N, role):
             head += (f"; none of the categories it does carry is more than {max(0, mg)} point{'s' if mg != 1 else ''} "
                      "behind plan." if mg is not None and mg <= 5 else '.')
             if ahead:
-                head = f"Ahead by about {K.wd(d)} to completion (SPI {K.ratio(spi)}). " + head
+                head = f"Ahead by about {K.wd(d)} to completion (SPI {K.spi(spi)}). " + head
         else:
             head += (f"; the slip is carried by {drv['name']}." if drv else '.')
     elif drv_up:
@@ -274,7 +274,7 @@ def build(F, N, role):
     # ── pills ───────────────────────────────────────────────────────────────────
     pills = []
     if not up:
-        pills.append(K.pill(f"SPI {K.ratio(spi)}" + (f" · {K.signed(d)}" if d is not None else ''),
+        pills.append(K.pill(f"SPI {K.spi(spi)}" + (f" · {K.signed(d)}" if d is not None else ''),
                             'success' if (spi or 0) >= 1 else ('warning' if (spi or 0) >= 0.9 else 'danger')))
         pills.append(K.pill('No design / procurement line weighted', 'neutral'))
     if complete:
@@ -323,13 +323,13 @@ def build(F, N, role):
             lead.append("Every design line is at or ahead of its planned progress.")
         p1.append('**' + ' '.join(lead) + '**')
         if behind_design:
-            isp = [f"{K.ratio(_isp(x))} for {x['name']}" for x in behind_design[:4] if _isp(x) is not None]
+            isp = [f"{K.spi(_isp(x))} for {x['name']}" for x in behind_design[:4] if _isp(x) is not None]
             w = max((x.get('weight') or 0) for x in behind_design)
             txt = (f"On their own, the open design line{'s are' if len(behind_design) > 1 else ' is'} the worst on the job"
                    if behind_design[0]['gap'] >= max((x.get('gap') or 0) for x in ds) else
                    f"On their own, the open design line{'s' if len(behind_design) > 1 else ''} "
                    f"{'are' if len(behind_design) > 1 else 'is'} well behind")
-            txt += (f". Isolated SPI (done ÷ planned for that line alone) is {_join(isp)}, against {K.ratio(spi)} overall."
+            txt += (f". Isolated SPI (done ÷ planned for that line alone) is {_join(isp)}, against {K.spi(spi)} overall."
                     if isp else '.')
             if w <= 0.05:
                 txt += (f" At {round(w * 100)}% weight{' each' if len(behind_design) > 1 else ''} they barely move the "
@@ -372,7 +372,7 @@ def build(F, N, role):
                   table=K.tbl(['Engineering / procurement line' if up else 'Category', 'Weight', 'Done / plan',
                                'Isolated SPI', 'Gap (pts)'],
                               [[x['name'], f"{round((x.get('weight') or 0) * 100)}%", f"{x.get('actual')}% / {x.get('planned')}%",
-                                K.ratio(_isp(x)), x.get('gap')] for x in rows1], note1))
+                                K.spi(_isp(x)), x.get('gap')] for x in rows1], note1))
 
     # ── 2. design submittal register ────────────────────────────────────────────
     def stage(r):
@@ -884,7 +884,7 @@ def build(F, N, role):
         evid.append(K.ev('Lags', f"{lk['lagged_count']} ({K.pct(lk.get('lagged_pct'), 1)})"
                                  + (f" · {lk['critical_count']} on the critical path" if lk.get('critical_count') is not None else '')))
     if not up:
-        evid.append(K.ev('SPI', K.ratio(spi)))
+        evid.append(K.ev('SPI', K.spi(spi)))
         evid.append(K.ev('Delay', K.signed(d)))
     seen_k, ev_u = set(), []
     for e in evid:

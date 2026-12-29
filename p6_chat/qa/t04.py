@@ -507,7 +507,7 @@ def t04q10(F, role):
                        K.go_deeper('What-if / scenario engine, EVM, Reporting Studio',
                                    'To rank the levers and compose the go/no-go')],
                evidence=[K.ev('EVM', 'CPI', K.ratio(cpi)),
-                         K.ev('EVM', 'SPI', K.ratio(F.get('spi'))),
+                         K.ev('EVM', 'SPI', K.spi(F.get('spi'))),
                          K.ev('EVM', 'Recovery gap', _gap_value(F))])
 
 

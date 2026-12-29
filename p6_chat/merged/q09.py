@@ -188,17 +188,17 @@ def build(F, N, role):
                    + ". Find out why on site before you add crews.")
     elif behind:
         verdict = (f"Nothing in the stored numbers proves a manpower-driven delay: you're {_pos(d)} at SPI "
-                   f"{K.ratio(spi)}" + (f", carried by {drv['name']}" if drv else '')
+                   f"{K.spi(spi)}" + (f", carried by {drv['name']}" if drv else '')
                    + ". The resource read needs the schedule file and its resource assignments.")
     elif ahead:
-        verdict = (f"No sign of a resource-driven delay — you're {abs(round(d))} wd ahead (SPI {K.ratio(spi)}). Whether "
+        verdict = (f"No sign of a resource-driven delay — you're {abs(round(d))} wd ahead (SPI {K.spi(spi)}). Whether "
                    "the manpower plan is realistic is a resource-loading question this read can't settle on its own.")
     else:
-        verdict = (f"No resource-driven delay shows in this update (SPI {K.ratio(spi)}). Whether the manpower plan is "
+        verdict = (f"No resource-driven delay shows in this update (SPI {K.spi(spi)}). Whether the manpower plan is "
                    "realistic is a resource-loading question this read can't settle on its own.")
 
     pills = [K.pill('manpower cause: not provable from this file', 'warning') if behind else
-             K.pill(f"{_pos(d)} · SPI {K.ratio(spi)}", 'success') if d is not None else None,
+             K.pill(f"{_pos(d)} · SPI {K.spi(spi)}", 'success') if d is not None else None,
              (K.pill('finish chain 0% started', 'danger') if all_zero else
               K.pill(f"finish chain {started}/{len(chain)} started", 'warning')) if chain else None,
              K.pill(f"{head_nm} due {head['baseline_finish']} · not started", 'danger')
@@ -256,7 +256,7 @@ def build(F, N, role):
                    "Two ways a finish gets set. Logic-limited: the dependencies fix the date, and more crews won't move it. "
                    "Manpower-limited: work could run side by side, but there aren't enough crews, so it queues. Telling "
                    "them apart needs the chain that sets the finish, which comes from the file."
-                   + (f" From the stored numbers alone: SPI {K.ratio(spi)}, the finish {_pos(d)}"
+                   + (f" From the stored numbers alone: SPI {K.spi(spi)}, the finish {_pos(d)}"
                       + (f", and {F.get('neg_float_count')} activities on negative float" if F.get('neg_float_count') is not None else '')
                       + '.' if d is not None else ''))
 
@@ -276,7 +276,7 @@ def build(F, N, role):
               + ". Review them in the Out-of-Sequence review before blaming manpower.")
     slow = (spi is not None and spi < 1) or behind
     if drv and not slow:
-        q1 += (f" Overall pace is at or ahead of plan (SPI {K.ratio(spi)}). The only line behind on the weighted read is "
+        q1 += (f" Overall pace is at or ahead of plan (SPI {K.spi(spi)}). The only line behind on the weighted read is "
                f"{drv['name']}, {drv.get('gap')} point{'s' if drv.get('gap') != 1 else ''} under its plan "
                f"({drv.get('actual')}% against {drv.get('planned')}%) — too small to point at a manpower shortfall.")
     elif drv:
@@ -287,7 +287,7 @@ def build(F, N, role):
             share = (_n(drv.get('weight')) or 0) * (_n(drv.get('gap')) or 0) / wsum * 100
             if share >= 80:
                 q1 += (f" On the weighted read that line carries {round(share)}% of the whole shortfall, so SPI "
-                       f"{K.ratio(spi)} is essentially {_poss(drv['name'])} SPI.")
+                       f"{K.spi(spi)} is essentially {_poss(drv['name'])} SPI.")
         others = [x['name'] for x in ds if x is not drv and (x.get('gap') or 0) >= 20]
         if others and slow:
             q1 += (f" The bigger raw gaps on {_names(others[:3])} carry little weight, so they barely move the finish"
@@ -298,7 +298,7 @@ def build(F, N, role):
                "planned and earned value.")
         if share_pv >= 80:
             q1 += (f" Read that figure with care. {top['code']} also carries {share_pv:.1f}% of all planned value in the "
-                   f"file, so SPI {K.ratio(spi)} is really {_poss(top['code'])} SPI, and the other fronts barely register "
+                   f"file, so SPI {K.spi(spi)} is really {_poss(top['code'])} SPI, and the other fronts barely register "
                    "in it.")
         rows = []
         for g in groups:
@@ -414,7 +414,7 @@ def build(F, N, role):
                   "productivity against." if all_zero else '') + "**",
                (f"What it can show is where the crews must land: {where}, in that order. It also shows "
                 if where else "What it can show is ")
-               + f"how far off the pace is (SPI {K.ratio(spi)}, {K.pct(A_)} done against {K.pct(P)} planned). "
+               + f"how far off the pace is (SPI {K.spi(spi)}, {K.pct(A_)} done against {K.pct(P)} planned). "
                "What it can't give is a trustworthy weekly headcount. Peak, ramp and demobilisation come from labour hours "
                "spread over time, and those come from the resource assignments — Productivity & Resource Intelligence "
                "reads them from the file.")
@@ -509,12 +509,12 @@ def build(F, N, role):
              "(employer). The site records will show which; the file can't. Answer that question first, before buying "
              "crews and before claiming time.")
     elif behind:
-        o = (f"You're {_pos(d)} and earning at SPI {K.ratio(spi)}"
+        o = (f"You're {_pos(d)} and earning at SPI {K.spi(spi)}"
              + (f", carried by {drv['name']}" if drv else '')
              + ". Whether that is crews or logic needs the finish chain from the file — re-import it, then ask again.")
     else:
         o = (f"Nothing in this update points to a resource-driven delay: you're {_pos(d) if d is not None else 'on plan'} "
-             f"with SPI {K.ratio(spi)}. The manpower question for you is whether the remaining plan can be staffed at its "
+             f"with SPI {K.spi(spi)}. The manpower question for you is whether the remaining plan can be staffed at its "
              "peak — a resource-loading question for Productivity & Resource Intelligence.")
     s10 = K.sec('The one thing this update does say', o)
 
@@ -565,7 +565,7 @@ def build(F, N, role):
                 K.ev('Chain slip', (f"{_i(near[0])} to {_i(near[-1])} wd on {len(near)} of {len(slips)} links, near-uniform"
                                     if uniform else f"{_i(slips[0])} to {_i(slips[-1])} wd, uneven"))
                 if slips else None,
-                K.ev('SPI', f"{K.ratio(spi)} ({K.pct(A_)} vs {K.pct(P)})"),
+                K.ev('SPI', f"{K.spi(spi)} ({K.pct(A_)} vs {K.pct(P)})"),
                 K.ev(drv['name'], f"{drv.get('actual')}% vs {drv.get('planned')}% · "
                                   f"{round((_n(drv.get('weight')) or 0) * 100)}% weight") if drv else None,
                 K.ev(top['code'], f"{round(_n(top.get('pct_of_gap')) or 0, 2)}% of value gap"

@@ -6,6 +6,7 @@ fall back honestly to a real snapshot read straight from the schedule plus a
 one-line pointer to set the brain up — never a canned or another project's answer.
 """
 from . import knowledge, grounding, library, llm, charts
+from utils import spi_text
 
 
 def _role_title(role):
@@ -21,7 +22,7 @@ def _snapshot(result):
     """A short 'what I can read right now' block for the pre-brain fallback."""
     bits = []
     if result.get('spi') is not None:
-        bits.append('Schedule performance (SPI) %s' % round(float(result['spi']), 2))
+        bits.append('Schedule performance (SPI) %s' % spi_text(result['spi']))
     if result.get('cpi') is not None:
         bits.append('Cost performance (CPI) %s' % round(float(result['cpi']), 2))
     op = result.get('overall_planned_pct')

@@ -63,7 +63,7 @@ def _headline_position(F):
     gp = _gap_points(F)
     lead = (f"**{K.pct(F.get('actual_pct'))} complete** against **{K.pct(F.get('planned_pct'))} planned**"
             + (f" — {gp}" if gp else ""))
-    return lead + f", SPI ≈ {K.ratio(F.get('spi'))}, and the finish is {K.delay_phrase(F)}."
+    return lead + f", SPI ≈ {K.spi(F.get('spi'))}, and the finish is {K.delay_phrase(F)}."
 
 
 def _cost_note(F):
@@ -146,13 +146,13 @@ def t16q00(F, role):
             "every figure computed from your schedule, nothing written by an AI.")
     body = [
         ("Ask me to *create a professional dashboard* and you get a single executive screen: a **health "
-         f"verdict** (this file reads {K.delay_phrase(F)}, SPI ≈ {K.ratio(F.get('spi'))}), then a row of "
+         f"verdict** (this file reads {K.delay_phrase(F)}, SPI ≈ {K.spi(F.get('spi'))}), then a row of "
          "KPI tiles — SPI, CPI, % complete, delay to completion, Earned Value and Planned Value — each one "
          "the same number the EVM tab shows, so the board can never disagree with the analysis."),
         (f"On this schedule those tiles read: **{K.pct(F.get('actual_pct'))}** complete against "
          f"**{K.pct(F.get('planned_pct'))}** planned"
          + (f" ({_gap_points(F)})" if _gap_points(F) else "")
-         + f", SPI **{K.ratio(F.get('spi'))}**, CPI **{K.ratio(F.get('cpi'))}**, delay **{_delay_chip(F)}**"
+         + f", SPI **{K.spi(F.get('spi'))}**, CPI **{K.ratio(F.get('cpi'))}**, delay **{_delay_chip(F)}**"
          + (f", EV **{K.money(F.get('ev'))}** against PV **{K.money(F.get('pv'))}**." if (F.get('ev') is not None and F.get('pv') is not None) else ".")),
         ("The visuals do the talking: the **cost-loading S-curve** (Planned Value, Earned Value and the "
          "forecast-to-completion leg), **SPI/CPI gauges**, a **time-status bar**, **planned-vs-actual by "
@@ -173,7 +173,7 @@ def t16q00(F, role):
         K.go_deeper('EVM', 'For the underlying figures behind every tile'),
     ]
     return K.A(head, body, advice=advice,
-               evidence=[K.ev('EVM', 'SPI', K.ratio(F.get('spi'))),
+               evidence=[K.ev('EVM', 'SPI', K.spi(F.get('spi'))),
                          K.ev('EVM', 'CPI', K.ratio(F.get('cpi'))),
                          K.ev('EVM', 'Actual vs planned',
                               f"{K.pct(F.get('actual_pct'))} vs {K.pct(F.get('planned_pct'))}"),
@@ -216,7 +216,7 @@ def t16q01(F, role):
     return K.A(head, body, advice=advice,
                evidence=[K.ev('EVM', 'Actual vs planned',
                               f"{K.pct(F.get('actual_pct'))} vs {K.pct(F.get('planned_pct'))}"),
-                         K.ev('EVM', 'SPI', K.ratio(F.get('spi'))),
+                         K.ev('EVM', 'SPI', K.spi(F.get('spi'))),
                          K.ev('Forecast', 'Finish', F.get('forecast_finish')),
                          K.ev('EVM', 'Delay', _delay_chip(F))])
 
@@ -259,7 +259,7 @@ def t16q02(F, role):
                evidence=[K.ev('EVM', 'Actual vs planned',
                               f"{K.pct(F.get('actual_pct'))} vs {K.pct(F.get('planned_pct'))}"),
                          K.ev('EVM', 'Delay', _delay_chip(F)),
-                         K.ev('EVM', 'SPI', K.ratio(F.get('spi'))),
+                         K.ev('EVM', 'SPI', K.spi(F.get('spi'))),
                          K.ev('Consultant Review', 'Driving front', _driver_name(F))])
 
 
@@ -425,8 +425,8 @@ def t16q06(F, role):
     gp = _gap_points(F)
     if gp:
         parts.append(" — " + gp.replace("**", "").lstrip(" —"))
-    parts.append(f", SPI {K.ratio(F.get('spi'))}." if F.get('cost_derived') or F.get('cpi') is None else
-                 f", SPI {K.ratio(F.get('spi'))}, CPI {K.ratio(F.get('cpi'))}.")
+    parts.append(f", SPI {K.spi(F.get('spi'))}." if F.get('cost_derived') or F.get('cpi') is None else
+                 f", SPI {K.spi(F.get('spi'))}, CPI {K.ratio(F.get('cpi'))}.")
     if behind and F.get('forecast_finish') and F.get('baseline_finish'):
         parts.append(f" P6 forecasts completion {F.get('forecast_finish')} versus the {F.get('baseline_finish')} "
                      f"baseline, {K.wd(F.get('delay_days'))} late.")
@@ -462,7 +462,7 @@ def t16q06(F, role):
     return K.A(head, body, advice=advice,
                evidence=[K.ev('EVM', 'Actual vs planned',
                               f"{K.pct(F.get('actual_pct'))} vs {K.pct(F.get('planned_pct'))}"),
-                         K.ev('EVM', 'SPI / CPI', f"{K.ratio(F.get('spi'))} / {K.ratio(F.get('cpi'))}"),
+                         K.ev('EVM', 'SPI / CPI', f"{K.spi(F.get('spi'))} / {K.ratio(F.get('cpi'))}"),
                          K.ev('Forecast', 'Finish', F.get('forecast_finish')),
                          K.ev('EVM', 'Delay', _delay_chip(F))])
 
@@ -533,7 +533,7 @@ def t16q08(F, role):
         cost_colour = "**GREEN**" if cpi >= 0.98 else ("**AMBER**" if cpi >= 0.9 else "**RED**")
         cost_line = f"**Cost:** CPI {K.ratio(cpi)} — {cost_colour} on cost ({K.cost_state(F)})."
     body = [
-        ("**Schedule:** SPI ≈ " + K.ratio(F.get('spi')) + f" and delay {_delay_chip(F)} — that's " + sched_colour
+        ("**Schedule:** SPI ≈ " + K.spi(F.get('spi')) + f" and delay {_delay_chip(F)} — that's " + sched_colour
          + " on schedule; the pace and the finish position are both in it."),
         cost_line,
         ("**Logic quality:** the DCMA-style read gives you the third dimension — "
@@ -546,13 +546,13 @@ def t16q08(F, role):
          "as a shipped scorecard."),
     ]
     advice = [
-        "Set your own thresholds once (e.g. SPI <0.9 red, <1.0 amber) and reuse them every month so the colours mean the same thing.",
+        "Set your own thresholds once (e.g. SPI <90% red, <100% amber) and reuse them every month so the colours mean the same thing.",
         ("For the planner: drive the logic light off the Schedule Health Review grades so it's defensible, not a feel." if role == 'planning'
          else "Keep it to three lights on one row — schedule, cost, logic — a committee won't read more."),
         K.go_deeper('Schedule Health Review, EVM', 'For the graded health and EVM numbers that set the colours'),
     ]
     return K.A(head, body, advice=advice,
-               evidence=[K.ev('EVM', 'SPI', K.ratio(F.get('spi'))),
+               evidence=[K.ev('EVM', 'SPI', K.spi(F.get('spi'))),
                          K.ev('EVM', 'Delay', _delay_chip(F)),
                          K.ev('EVM', 'CPI', K.ratio(cpi)),
                          K.ev('Schedule Health Review', 'Float grade', F.get('float_grade'))])

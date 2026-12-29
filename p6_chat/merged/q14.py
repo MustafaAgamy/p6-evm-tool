@@ -548,7 +548,7 @@ def build(F, N, role):
                                                                 if deep else ')') if ftf is not None else '')
                  + " and client-delivery dates come from the activity data; shutdown, weather and waterside words are "
                    "matched on the activity names.")
-    blind = [f"SPI {K.ratio(F.get('spi'))}" if F.get('spi') is not None else '',
+    blind = [f"SPI {K.spi(F.get('spi'))}" if F.get('spi') is not None else '',
              f"the {_sg(d)} wd" if d else 'the delay', f"the {ff} finish" if ff else 'the forecast finish']
     m.append("Weather days are the days meeting the chosen Site Type's adverse-weather criteria in a typical year, "
              "counted from the data date and pushed through the driving calendar (the waterfall). None of that is in "

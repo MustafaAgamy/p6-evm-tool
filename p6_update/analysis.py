@@ -4,6 +4,7 @@ EVM tab). Nothing here schedules — expected finishes are read from the file's 
 forecast dates, exactly as P6 wrote them.
 """
 from p6_evm.metrics import activity_planned_pct
+from utils import spi_text
 from p6_evm.calendars import signed_working_days
 from p6_evm.baseline import (baseline_expected, baseline_fields, baseline_label, expected_baseline_name,
                              expected_baseline_advice, NO_BASELINE_ADVICE)
@@ -477,11 +478,11 @@ def scope_weights(data, code_type, construction_only=True, _cons=_UNSET):
                          'planned': planned, 'actual': actual,
                          # Planned Value = Cost x planned %, Earned Value = Cost x actual % (15-Oct)
                          'pv': round(pv), 'ev': round(ev), 'ev_minus_pv': round(ev - pv),
-                         'spi': round(ev / pv, 2) if pv else None})
+                         'spi': round(ev / pv, 4) if pv else None})
     rows.sort(key=lambda r: -r['weight_pct'])
     pv_t, ev_t = sum(r['pv'] for r in rows), sum(r['ev'] for r in rows)
     return {'code_type': label, 'total': round(total), 'rows': rows,
-            'pv': pv_t, 'ev': ev_t, 'ev_minus_pv': ev_t - pv_t, 'spi': round(ev_t / pv_t, 2) if pv_t else None,
+            'pv': pv_t, 'ev': ev_t, 'ev_minus_pv': ev_t - pv_t, 'spi': round(ev_t / pv_t, 4) if pv_t else None,
             'recommendation': _recommendation(rows, label)}
 
 
@@ -822,7 +823,7 @@ def summary_band(ts, cp, spi=None):
         {'key': 'elapsed', 'label': 'Time elapsed', 'value': elapsed_v, 'sub': elapsed_s, 'tone': 'neutral'},
         {'key': 'planned', 'label': 'Planned %', 'value': f2(pp), 'sub': 'by the data date', 'tone': 'neutral'},
         {'key': 'earned', 'label': 'Earned %', 'value': f2(ap), 'sub': earned_s, 'tone': earned_t},
-        {'key': 'spi', 'label': 'SPI', 'value': f'{spi:.2f}' if isinstance(spi, (int, float)) else '—',
+        {'key': 'spi', 'label': 'SPI', 'value': spi_text(spi) if isinstance(spi, (int, float)) else '—',
          'sub': 'as on the Earned Value tab',
          'tone': 'neutral' if not isinstance(spi, (int, float)) else ('bad' if spi < 1 else 'good')},
         {'key': 'finish', 'label': 'Forecast finish', 'value': _fmt_date(ms.get('expected_finish')) if slip is not None else '—',

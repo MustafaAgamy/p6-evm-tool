@@ -669,11 +669,11 @@ def build(F, N, role):
 
     # ── 12. earned schedule / time read ──────────────────────────────────────────
     evpv = (ev / pv) if (pv and ev is not None) else None
-    w1 = (f"The SPI shown is category-weighted actual % ÷ planned % ({K.pct(A_)} ÷ {K.pct(P)} = {K.ratio(spi)})"
+    w1 = (f"The SPI shown is category-weighted actual % ÷ planned % ({K.pct(A_)} ÷ {K.pct(P)} = {K.spi(spi)})"
           + (f"; the cost version, EV ÷ PV, {'also gives' if (spi is not None and abs(evpv - spi) < 0.005) else 'gives'} "
-             f"{K.ratio(evpv)}." if evpv is not None else '.')
-          + " Both are bound to climb back to 1.00 near completion, because at the end earned and planned both equal the "
-          "full scope, however late you finish. A badly late job can post SPI ≈ 1.0 in its final months, a classic EVM "
+             f"{K.spi(evpv)}." if evpv is not None else '.')
+          + " Both are bound to climb back to 100% near completion, because at the end earned and planned both equal the "
+          "full scope, however late you finish. A badly late job can post SPI ≈ 100% in its final months, a classic EVM "
           "blind spot.")
     w2 = ("Earned Schedule fixes this by turning earned value into time: it asks when the baseline should have earned "
           "this much, giving a variance in weeks that stays honest to the end.")
@@ -698,7 +698,7 @@ def build(F, N, role):
         else:
             w2 += f" CPLI {K.ratio(cpli)} (≥ 1.00) says the remaining critical path has room to hold the date."
     w2 += " Report those, not EV/PV SPI, as completion nears."
-    s12 = K.sec('Why cost-SPI drifts to 1.0 — read time instead', w1, w2)
+    s12 = K.sec('Why cost-SPI drifts to 100% — read time instead', w1, w2)
 
     # ── measured / actions / evidence ────────────────────────────────────────────
     measured = ("PV, EV and AC come from compute() on this file. "
@@ -712,7 +712,7 @@ def build(F, N, role):
                 + ("AC equals EV to the unit, so P6 generated it from % complete; that is why CV = 0 and CPI = 1.00. " if derived else '')
                 + (f"The value gap by {dim} is the file's own activity code. " if top else '')
                 + ("EAC = BAC ÷ CPI, ETC = EAC − AC, TCPI = (BAC − EV) ÷ (BAC − AC). " if eac is not None else '')
-                + f"SPI is category-weighted actual % ÷ planned %; EV ÷ PV gives {K.ratio(evpv)}. "
+                + f"SPI is category-weighted actual % ÷ planned %; EV ÷ PV gives {K.spi(evpv)}. "
                 + ((float_line
                     + (f"; CPLI = ({ck.get('critical_path_length_days')} − {abs(round(d))}) ÷ {ck.get('critical_path_length_days')}. "
                        if (cpli is not None and ck.get('critical_path_length_days') and d > 0) else '. '))
@@ -755,7 +755,7 @@ def build(F, N, role):
                  K.ev(suspect[0]['name'], f"{suspect[0].get('actual')}% vs {suspect[0].get('planned')}%; input "
                                           f"+{suspect[1]['slip_wd']} wd") if suspect else None,
                  K.ev('EAC / ETC', f"≈ {_m(eac, approx=True)} / ≈ {_m(etc, approx=True)}") if eac is not None else None,
-                 K.ev('SPI', f"{K.ratio(spi)} (weighted %); EV/PV {K.ratio(evpv)}"),
+                 K.ev('SPI', f"{K.spi(spi)} (weighted %); EV/PV {K.spi(evpv)}"),
                  K.ev('Time read', f"{_sd(d)} ({K.weeks(d)})" + (f" · finish {fc}" if fc else '')) if d is not None else None,
                  K.ev('CPLI', f"{K.ratio(cpli)}" + (f" vs {K.ratio(ck.get('target'))} target" if ck.get('target') else ''))
                  if cpli is not None else None,
@@ -780,7 +780,7 @@ def _no_budget(F, N, bl, fc, drv):
     d = F.get('delay_days')
     P, A_ = F.get('planned_pct'), F.get('actual_pct')
     head = ("This schedule carries no budget, so there's no money position to read — only progress"
-            + (f": {K.pct(A_)} done against {K.pct(P)} planned (SPI {K.ratio(F.get('spi'))})" if P is not None else '')
+            + (f": {K.pct(A_)} done against {K.pct(P)} planned (SPI {K.spi(F.get('spi'))})" if P is not None else '')
             + (f", finish {_sd(d)}" if d is not None else '') + '.')
     s1 = K.sec('Earned vs planned, and the two variances in cost terms',
                "PV, EV and AC are all zero or missing in this file, so SV, CV and CPI can't be computed. The progress "
@@ -790,8 +790,8 @@ def _no_budget(F, N, bl, fc, drv):
                "No. None of the activities carries a budget, so every money figure (S-curve in cost, EAC, TCPI, "
                "over-claim test) is out of reach. Load budgeted units or costs on the activities in P6 and re-import to "
                "unlock them; Productivity & Resource Intelligence reads what resources are assigned today.")
-    s12 = K.sec('Why cost-SPI drifts to 1.0 — read time instead',
-                "The SPI shown is category-weighted actual % ÷ planned %; like any EVM index it drifts back to 1.00 near "
+    s12 = K.sec('Why cost-SPI drifts to 100% — read time instead',
+                "The SPI shown is category-weighted actual % ÷ planned %; like any EVM index it drifts back to 100% near "
                 "completion however late you finish."
                 + (f" The time read that doesn't drift is the finish float: {_sd(d)}" + (f" to {fc}." if fc else '.')
                    if d is not None else ''))

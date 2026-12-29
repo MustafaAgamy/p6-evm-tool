@@ -7,6 +7,7 @@ movement, activities to watch, what-moved, milestone trend). `report_excel` mirr
 the same sections into one sheet. Nothing here computes a number.
 """
 import html
+from utils import spi_text
 import re
 import textwrap
 from datetime import datetime
@@ -45,14 +46,14 @@ def _signpct(v):
 
 
 def _spi_disp(v):
-    """SPI as a whole percentage (0.81 → '81%')."""
-    return f'{round(v * 100)}%' if v is not None else '—'
+    """SPI as a percentage to 2 decimals (Decision 013: 0.8125 → '81.25%')."""
+    return spi_text(v)
 
 
 def _spi_var_disp(v):
     if v is None:
         return '—'
-    return f'{"+" if v > 0 else ""}{round(v * 100)}%'
+    return f'{"+" if v > 0 else ""}{v * 100:.2f}%'
 
 
 def _pctcell(v):
@@ -321,8 +322,8 @@ def _ev_html(report):
              + row('Performance % (Earned Value ÷ Budget)', _num(s.get('actual_prev'), '%'), _num(s.get('actual_now'), '%'),
                    var(_svar(pe, '%'), (pe or 0) >= 0), True)
              + row('Planned %', _num(s.get('planned_prev'), '%'), _num(s.get('planned_now'), '%'), var(_svar(s.get('planned_variance'), '%')))
-             + row('SPI (Earned Value ÷ Planned Value)', f2(s.get('prev_spi')), f2(s.get('curr_spi')),
-                   var(f'{spv:+.2f}' if spv is not None else '—', None if spv is None else spv >= 0))
+             + row('SPI % (Earned Value ÷ Planned Value × 100)', spi_text(s.get('prev_spi')), spi_text(s.get('curr_spi')),
+                   var(_spi_var_disp(spv), None if spv is None else spv >= 0))
              + row('Forecast finish', _e(s.get('forecast_finish_prev') or '—'), _e(s.get('forecast_finish_now') or '—'),
                    var(slip_txt, None if slip is None else slip <= 0))
              + '</tbody></table>')
@@ -2021,13 +2022,14 @@ def report_excel(report, trend=None):
              ['']]
 
     if _by_cost(report) and s.get('ev_now') is not None:
+        p2 = lambda v: round(v * 100, 2) if v is not None else ''   # SPI as a % (Decision 013)
         f2 = lambda v: round(v, 2) if v is not None else ''
         rows += [['Earned Value — before, after and variance', 'Previous', 'Current', 'Variance'],
                  ['Earned Value', s.get('ev_prev'), s.get('ev_now'), s.get('ev_variance')],
                  ['Planned Value', s.get('pv_prev'), s.get('pv_now'), s.get('pv_variance')],
                  ['Performance % (Earned Value ÷ Budget)', _pctcell(s.get('actual_prev')), _pctcell(s.get('actual_now')), _svar(s.get('period_earned'), '%')],
                  ['Planned %', _pctcell(s.get('planned_prev')), _pctcell(s.get('planned_now')), _svar(s.get('planned_variance'), '%')],
-                 ['SPI (Earned Value ÷ Planned Value)', f2(s.get('prev_spi')), f2(s.get('curr_spi')), f2(s.get('spi_variance'))],
+                 ['SPI % (Earned Value ÷ Planned Value × 100)', p2(s.get('prev_spi')), p2(s.get('curr_spi')), p2(s.get('spi_variance'))],
                  ['Budget of the cost-loaded activities', s.get('bac_prev'), s.get('bac'), ''],
                  ['Cost-loaded activities', '', f"{s.get('cost_activities')} of {s.get('all_activities')}", ''],
                  ['']]

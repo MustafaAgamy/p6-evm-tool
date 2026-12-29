@@ -47,7 +47,7 @@ def test_spi_as_percent_and_tone(temp_db, xml_path):
     ctx = SpecialContext(_seed(xml_path))
     s = _items(ctx)['evm:spi'].produce(ctx)['items'][0]
     # The EVM screen shows SPI as a whole-number percentage, not a ratio.
-    assert s['value'] == '60%'
+    assert s['value'] == '60.00%'   # Decision 013: SPI as a % to 2 decimals
     assert s['tone'] == 'bad'
 
 

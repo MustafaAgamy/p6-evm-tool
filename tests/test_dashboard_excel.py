@@ -76,15 +76,15 @@ def test_dashboard_excel_writes_valid_workbook_with_sections(tmp_path):
             or 'Portfolio — latest update per project' in portfolio
         assert 'Riyadh Metro' in portfolio
         assert 'On track' in portfolio and 'Behind' in portfolio
-        # SPI kept as a NUMERIC cell (0.9) and delay as a numeric int (12).
-        assert '<v>0.9</v>' in portfolio
+        # SPI kept as a NUMERIC cell, as a % (Decision 013: 0.9 -> 90) and delay as a numeric int (12).
+        assert '<v>90.0</v>' in portfolio
         assert '<v>12</v>' in portfolio
         # Two projects → Projects count numeric.
         assert '<v>2</v>' in portfolio
 
         trend = z.read('xl/worksheets/sheet2.xml').decode('utf-8')
         assert 'Trend' in trend
-        assert '<v>0.94</v>' in trend                        # a mid-snapshot SPI, numeric
+        assert '<v>94.0</v>' in trend                        # a mid-snapshot SPI, numeric %
 
 
 def test_dashboard_excel_empty_yields_no_data_and_never_crashes(tmp_path):

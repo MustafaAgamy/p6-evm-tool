@@ -29,7 +29,7 @@ def test_spi_status_bands():
 def test_report_has_dashboard_as_percentages_and_no_actual_cost_in_bar():
     html = render_evm_report(_result(), META)
     assert 'EVM Results' in html
-    assert '94%' in html          # SPI as %
+    assert '94.00%' in html       # SPI as % (Decision 013)
     assert '111%' in html         # CPI as %
     assert 'Behind Schedule' in html
     # PV-vs-EV bar present, Actual Cost NOT a bar row

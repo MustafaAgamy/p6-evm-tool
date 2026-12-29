@@ -3,7 +3,7 @@
  * Run: node tests/js/test_format.js
  */
 import assert from 'node:assert/strict';
-import { fmtEGP, fmtDate, kpiColor, escapeHtml } from '../../ui/modules/format.js';
+import { fmtEGP, fmtMoney, fmtSPI, fmtDate, kpiColor, escapeHtml } from '../../ui/modules/format.js';
 
 let passed = 0;
 let failed = 0;
@@ -25,19 +25,28 @@ console.log('\nfmtEGP');
 
 test('null returns em-dash',      () => assert.equal(fmtEGP(null), '—'));
 test('undefined returns em-dash', () => assert.equal(fmtEGP(undefined), '—'));
-test('zero',                      () => assert.equal(fmtEGP(0), 'EGP 0'));
-test('small number has EGP prefix', () => assert.match(fmtEGP(1500), /^EGP /));
+test('zero',                      () => assert.equal(fmtEGP(0), '0'));
+test('no currency label (Decision 013)', () => assert.doesNotMatch(fmtEGP(1500) + fmtEGP(2_500_000) + fmtEGP(3e9), /EGP|\$/));
 test('small number no M/B suffix',  () => assert.doesNotMatch(fmtEGP(999999), /[MB]$/));
-test('millions → M suffix',       () => assert.match(fmtEGP(2_500_000), /EGP 2\.5M/));
-test('millions one decimal place',() => assert.match(fmtEGP(1_100_000), /EGP 1\.1M/));
-test('billions → B suffix',       () => assert.match(fmtEGP(3_200_000_000), /EGP 3\.20B/));
-test('billions two decimal places',() => assert.match(fmtEGP(1_000_000_000), /EGP 1\.00B/));
-test('negative millions',         () => assert.match(fmtEGP(-1_500_000), /EGP -1\.5M/));
-test('negative billions',         () => assert.match(fmtEGP(-2_000_000_000), /EGP -2\.00B/));
+test('millions → M suffix',       () => assert.match(fmtEGP(2_500_000), /^2\.5M/));
+test('millions one decimal place',() => assert.match(fmtEGP(1_100_000), /^1\.1M/));
+test('billions → B suffix',       () => assert.match(fmtEGP(3_200_000_000), /^3\.20B/));
+test('billions two decimal places',() => assert.match(fmtEGP(1_000_000_000), /^1\.00B/));
+test('negative millions',         () => assert.match(fmtEGP(-1_500_000), /^-1\.5M/));
+test('negative billions',         () => assert.match(fmtEGP(-2_000_000_000), /^-2\.00B/));
 test('just at billion threshold', () => assert.match(fmtEGP(1_000_000_000), /B$/));
 test('just below billion → M',    () => assert.match(fmtEGP(999_999_999), /M$/));
 test('just at million threshold', () => assert.match(fmtEGP(1_000_000), /M$/));
 test('just below million → no suffix', () => assert.doesNotMatch(fmtEGP(999_999), /[MB]$/));
+
+// ── fmtMoney / fmtSPI (Decision 013) ─────────────────────────────────────
+console.log('\nfmtMoney / fmtSPI');
+test('money in full to 2 decimals, no label', () => assert.equal(fmtMoney(652633400.0539386), '652,633,400.05'));
+test('money zero', () => assert.equal(fmtMoney(0), '0.00'));
+test('money null → em-dash', () => assert.equal(fmtMoney(null), '—'));
+test('SPI as a % to 2 decimals', () => assert.equal(fmtSPI(0.641589876872207), '64.16%'));
+test('SPI 1 → 100.00%', () => assert.equal(fmtSPI(1), '100.00%'));
+test('SPI null → em-dash', () => assert.equal(fmtSPI(null), '—'));
 
 // ── fmtDate ───────────────────────────────────────────────────────────────
 console.log('\nfmtDate');

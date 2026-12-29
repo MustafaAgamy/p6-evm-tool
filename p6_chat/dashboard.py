@@ -19,6 +19,7 @@ currency symbol: the P6 file does not say which currency its costs are in.
 import os
 import json
 from datetime import datetime, date
+from utils import spi_text
 
 from p6_update.analysis import time_status, scope_all
 from p6_compare.scurve import _month_boundaries, _project_finish
@@ -378,7 +379,7 @@ def build(data, metrics):
     def _fx(v, dp=2):
         return ('%.*f' % (dp, v)) if v is not None else '—'
     kpis = [
-        {'k': 'SPI', 'v': _fx(spi), 'h': 'schedule perf', 't': _tone_index(spi)},
+        {'k': 'SPI', 'v': spi_text(spi), 'h': 'schedule perf', 't': _tone_index(spi)},
         {'k': 'CPI', 'v': _fx(cpi), 'h': 'cost perf', 't': _tone_index(cpi)},
         {'k': '% complete',
          'v': ('%.1f%%' % oa) if oa is not None else '—',

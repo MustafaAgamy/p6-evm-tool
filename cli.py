@@ -7,6 +7,7 @@ import sys
 from p6_evm.baseline import load_schedule, schedule_baseline
 from p6_evm.metrics import compute
 from utils import APP_NAME
+from utils import spi_text
 
 DEFAULT_CONFIG_PATH = os.path.join(os.path.dirname(__file__), 'config.json')
 
@@ -39,7 +40,7 @@ def print_report(result, baseline=None):
     print(f"  Planned Value (PV): {fmt_money(result['pv'])}{ax}")
     print(f"  Earned Value  (EV): {fmt_money(result['ev'])}")
     print(f"  Actual Cost   (AC): {fmt_money(result['ac'])}")
-    print((f"  SPI: {result['spi']:.4f}" if result['spi'] is not None else '  SPI: n/a') + ax)
+    print((f"  SPI: {spi_text(result['spi'])}" if result['spi'] is not None else '  SPI: n/a') + ax)
     cpi_note = '  (structurally ~1: cost is derived from % complete, not measured independently)'
     print((f"  CPI: {result['cpi']:.4f}" if result['cpi'] is not None else '  CPI: n/a') + cpi_note)
     print(f"  Variance (EV-PV): {fmt_money(result['variance'])}"

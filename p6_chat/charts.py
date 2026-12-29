@@ -11,6 +11,7 @@ Two chart kinds are emitted (the UI renders both as themed SVG):
   * 'bars' — planned-vs-actual horizontal bars by discipline/category
 """
 import re
+from utils import spi_text
 
 
 def _f(v):
@@ -28,7 +29,7 @@ def _kpis(result):
     items = []
     spi = _f(result.get('spi'))
     if spi is not None:
-        items.append({'label': 'SPI', 'value': ('%.2f' % spi),
+        items.append({'label': 'SPI', 'value': spi_text(spi),
                       'tone': 'good' if spi >= 0.98 else ('warn' if spi >= 0.9 else 'bad'),
                       'hint': 'schedule performance'})
     cpi = _f(result.get('cpi'))

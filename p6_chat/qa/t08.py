@@ -114,7 +114,7 @@ def _unearned_pct(F):
 def _cpi_echo_caveat(F):
     """The honest CPI clause for this file. Always returns a usable sentence."""
     c = _num(F.get('cpi'))
-    spi = K.ratio(F.get('spi'))
+    spi = K.spi(F.get('spi'))
     if _derived(F):
         return (_not_measured(F) + f" **SPI ≈ {spi}** and the delay to completion are the signals that actually "
                 "move.")
@@ -129,7 +129,7 @@ def _rederived_caveat(F):
     """The re-derivation honesty line (P6 omits PV) — reused wherever confidence in the $ matters."""
     return ("Confidence caveat: P6's XML carries no Schedule% or Planned-Value curve, so the tool "
             f"**re-derives** the planned side from the baseline dates and the loaded budget. That makes "
-            f"**SPI ≈ {K.ratio(F.get('spi'))}** directional rather than gospel. The hard schedule position is the "
+            f"**SPI ≈ {K.spi(F.get('spi'))}** directional rather than gospel. The hard schedule position is the "
             f"delay to completion ({K.delay_phrase(F)}) — that is P6's own figure: the finish milestone's exported "
             "forecast date against its baseline, which agrees with its total float.")
 
@@ -171,12 +171,12 @@ def t08q00(F, role):
             " planned" + (f" — a **{gap}-point** hole." if gap and gap > 0 else
                          (f" — about **{abs(gap)} points ahead**." if gap and gap < 0 else " — right on the curve.")))
     head = ((f"By the {dd} data date you've earned **{K.pct(F.get('pace_pct'))}** of the value you planned to earn by "
-             f"now (EV {K.money(F.get('ev'))} of PV {K.money(F.get('pv'))} — SPI {K.ratio(F.get('spi'))}). " + prog)
+             f"now (EV {K.money(F.get('ev'))} of PV {K.money(F.get('pv'))} — SPI {K.spi(F.get('spi'))}). " + prog)
             if have and F.get('pace_pct') is not None else f"By the {dd} data date: " + prog)
     body = [
         ("The two numbers behind that: **Earned Value** is the budgeted cost of the work you've actually "
          "done, **Planned Value** the budgeted cost of the work you should have done by now. "
-         f"**SPI ≈ {K.ratio(F.get('spi'))}** ({K.pct(F.get('pace_pct'))} of the planned rate) is just those "
+         f"**SPI ≈ {K.spi(F.get('spi'))}** ({K.pct(F.get('pace_pct'))} of the planned rate) is just those "
          "two as a ratio — how much of the planned value you're actually banking each period."
          + (f" In money that's EV **{K.money(F.get('ev'))}** against PV **{K.money(F.get('pv'))}**." if have else
             " This file reads in percent terms rather than dollars, so I'm giving you the value read as "
@@ -195,7 +195,7 @@ def t08q00(F, role):
                        "where the earned value actually went missing.",
                        K.go_deeper(GROUNDS['t08q00'], 'For the Planned-vs-Earned breakdown')],
                evidence=[K.ev('EVM', 'Earned vs planned', f"{K.pct(F.get('actual_pct'))} vs {K.pct(F.get('planned_pct'))}"),
-                         K.ev('EVM', 'SPI', K.ratio(F.get('spi'))),
+                         K.ev('EVM', 'SPI', K.spi(F.get('spi'))),
                          K.ev('EVM', 'EV', _money_chip(F.get('ev'))),
                          K.ev('EVM', 'PV', _money_chip(F.get('pv'))),
                          K.ev('EVM', 'Delay', _delay_chip(F))])
@@ -220,8 +220,8 @@ def t08q01(F, role):
     body = [
         ("**Schedule variance (EV − PV)**: "
          + (f"**{K.money(sv)}** in budget terms" if sv is not None else "the planned-vs-earned gap")
-         + (f" — **{un}%** of the value planned by now hasn't been earned (SPI ≈ {K.ratio(F.get('spi'))})."
-            if un and un > 0 else f" at **SPI ≈ {K.ratio(F.get('spi'))}**.")),
+         + (f" — **{un}%** of the value planned by now hasn't been earned (SPI ≈ {K.spi(F.get('spi'))})."
+            if un and un > 0 else f" at **SPI ≈ {K.spi(F.get('spi'))}**.")),
     ]
     if _driver_name(F):
         body.append("Almost all of that schedule variance is being carried by one front — " + K.driver_line(F))
@@ -247,7 +247,7 @@ def t08q01(F, role):
                        K.go_deeper('Reporting Studio, EVM', 'For the exact per-discipline dollar figures')],
                evidence=[K.ev('EVM', 'Schedule variance (EV−PV)', _money_chip(sv)),
                          K.ev('EVM', 'Cost variance (EV−AC)', _money_chip(cv)),
-                         K.ev('EVM', 'SPI', K.ratio(F.get('spi'))),
+                         K.ev('EVM', 'SPI', K.spi(F.get('spi'))),
                          K.ev('EVM', 'CPI', K.ratio(F.get('cpi')))])
 
 
@@ -441,7 +441,7 @@ def t08q05(F, role):
          "showing zero BAC — if a big construction package is zero-loaded, your CPI is being computed on a partial "
          "base and the whole money read is understated. Flag and load it before the next client report."),
     ]
-    body.append("Whatever the cost picture, the schedule signal is unaffected: **SPI ≈ " + K.ratio(F.get('spi')) +
+    body.append("Whatever the cost picture, the schedule signal is unaffected: **SPI ≈ " + K.spi(F.get('spi')) +
                 "** and the delay to completion (" + K.delay_phrase(F) + ") don't depend on the budget being loaded, "
                 "so report off those with confidence either way.")
     return K.A(head, body,
@@ -450,7 +450,7 @@ def t08q05(F, role):
                        K.go_deeper(GROUNDS['t08q05'], 'To see BAC by category and spot the gaps')],
                evidence=[K.ev('EVM', 'CPI', K.ratio(c)),
                          K.ev('EVM', 'Cost-loaded?', 'yes' if (have and not near_one) else 'percent-driven / check'),
-                         K.ev('EVM', 'SPI', K.ratio(F.get('spi')))])
+                         K.ev('EVM', 'SPI', K.spi(F.get('spi')))])
 
 
 def t08q06(F, role):
@@ -463,7 +463,7 @@ def t08q06(F, role):
          "file. So the tool rebuilds the planned side from the **baseline dates and the loaded budget**: a sound, "
          "standard reconstruction, but an approximation, not a number lifted straight out of P6. Actual Cost and "
          "Earned Value come from the loaded costs directly, where they exist."),
-        ("The practical consequence: treat **SPI ≈ " + K.ratio(F.get('spi')) + "** as **directional** — it tells "
+        ("The practical consequence: treat **SPI ≈ " + K.spi(F.get('spi')) + "** as **directional** — it tells "
          "you the shape and size of the gap, not a contract-grade figure. Don't quote it to two decimals in a "
          "dispute; quote it as 'about two-thirds of planned pace' and move on to the hard number."),
         ("The hard number is the delay: the finish is " + K.delay_phrase(F) + ". That is P6's own figure — the "
@@ -476,7 +476,7 @@ def t08q06(F, role):
                advice=["Lead reports with the delay to completion; use SPI/PV as the supporting trend, labelled as "
                        "a re-derived approximation.",
                        K.go_deeper('EVM', 'For the planned-vs-earned read behind SPI')],
-               evidence=[K.ev('EVM', 'SPI (directional)', K.ratio(F.get('spi'))),
+               evidence=[K.ev('EVM', 'SPI (directional)', K.spi(F.get('spi'))),
                          K.ev('P6', 'Delay (finish milestone)', _delay_chip(F)),
                          K.ev('Forecast', 'Finish', F.get('forecast_finish'))])
 
@@ -500,7 +500,7 @@ def t08q07(F, role):
             ["What the S-curve is: cumulative planned value (the baseline curve) against what's been earned, period by "
              "period. " + hist,
              (f"Read it as progress: you're about **{gap} points** behind the planned curve" if gap and gap > 0 else
-              "Read it as progress against the planned curve") + f" (SPI ≈ {K.ratio(F.get('spi'))}). The line sits "
+              "Read it as progress against the planned curve") + f" (SPI ≈ {K.spi(F.get('spi'))}). The line sits "
              "below plan because less work is done, not because money is being saved.",
              _not_measured(F)],
             advice=["Plot it as a progress S-curve and label it that way — don't present it as a cost curve.",
@@ -601,7 +601,7 @@ def t08q09(F, role):
     head = "**Reporting Studio** does this in one pass — the one-pager and the Excel export come off the same numbers."
     body = [
         ("Compose the one-pager from what's already on this snapshot: the KPI tiles — "
-         f"**SPI {K.ratio(F.get('spi'))}**, "
+         f"**SPI {K.spi(F.get('spi'))}**, "
          + ("**Cost: not measured** (CPI would read 1.00 only because actual cost equals earned value), "
             if _derived(F) else f"**CPI {K.ratio(F.get('cpi'))}**, ") +
          f"**{K.pct(F.get('actual_pct'))} vs {K.pct(F.get('planned_pct'))}**, delay **{_delay_chip(F) or 'n/a'}** — "
@@ -622,7 +622,7 @@ def t08q09(F, role):
                advice=["Put the one-line verdict at the top of the page — dated position, single cause, cost read — "
                        "and let the tiles and curve support it.",
                        K.go_deeper(GROUNDS['t08q09'], 'To compose the page and export the workbook')],
-               evidence=[K.ev('EVM', 'SPI', K.ratio(F.get('spi'))),
+               evidence=[K.ev('EVM', 'SPI', K.spi(F.get('spi'))),
                          K.ev('EVM', 'CPI', K.ratio(F.get('cpi'))),
                          K.ev('EVM', 'Earned vs planned', f"{K.pct(F.get('actual_pct'))} vs {K.pct(F.get('planned_pct'))}"),
                          K.ev('EVM', 'Delay', _delay_chip(F))])
@@ -645,7 +645,7 @@ def t08q10(F, role):
             advice=["Track the SPI / forecast-finish movement in Update vs Update; load actual costs to make CPI mean "
                     "something.",
                     K.go_deeper('Update vs Update', 'For the period-by-period movement')],
-            evidence=[K.ev('EVM', 'CPI', 'not measured (AC = EV)'), K.ev('EVM', 'SPI', K.ratio(F.get('spi'))),
+            evidence=[K.ev('EVM', 'CPI', 'not measured (AC = EV)'), K.ev('EVM', 'SPI', K.spi(F.get('spi'))),
                       K.ev('History', 'Updates stored', n if n else None)])
     head = (f"Right now I can give you today's CPI — **{K.ratio(F.get('cpi'))}** — but not the trend line yet; "
             "the CPI-over-time view is still in build.")
@@ -666,7 +666,7 @@ def t08q10(F, role):
                        "For a live trend you can act on now, use the SPI / forecast-finish movement in Update vs Update.",
                        K.go_deeper('Power BI live dashboards, Update vs Update', 'For the CPI trend once it lands')],
                evidence=[K.ev('EVM', 'CPI today', K.ratio(F.get('cpi'))),
-                         K.ev('EVM', 'SPI', K.ratio(F.get('spi'))),
+                         K.ev('EVM', 'SPI', K.spi(F.get('spi'))),
                          K.ev('History', 'Snapshots stored', n if n else None)])
 
 
@@ -695,7 +695,7 @@ def t08q11(F, role):
             ("These simply restate the budget: " + _not_measured(F) + " They'll become a real forecast once actual "
              "costs are loaded." if _derived(F) else
              "Treat them as a first-order forecast — they assume today's CPI holds for the rest of the job."),
-            ("For steering today, lean on the schedule position: **SPI ≈ " + K.ratio(F.get('spi')) + "** and the "
+            ("For steering today, lean on the schedule position: **SPI ≈ " + K.spi(F.get('spi')) + "** and the "
              "delay to completion (" + K.delay_phrase(F) + ")."),
         ]
         return K.A(
@@ -728,7 +728,7 @@ def t08q11(F, role):
          "manufacture the total."),
     ]
     body.append("For steering today, lean on the schedule position rather than a cost forecast: **SPI ≈ " +
-                K.ratio(F.get('spi')) + "** and the delay to completion (" + K.delay_phrase(F) + "). Those are "
+                K.spi(F.get('spi')) + "** and the delay to completion (" + K.delay_phrase(F) + "). Those are "
                 "grounded; EAC is not, yet.")
     return K.A(head, body,
                advice=["Send me your BAC (budget at completion) and I'll compute EAC, ETC and TCPI with you by hand.",
@@ -736,7 +736,7 @@ def t08q11(F, role):
                        K.go_deeper(GROUNDS['t08q11'], 'For the CPI the forecast would build on')],
                evidence=[K.ev('EVM', 'CPI', K.ratio(c)),
                          K.ev('EVM', 'CPI-implied overrun', (f"~{orp}%" if orp is not None else None)),
-                         K.ev('EVM', 'SPI', K.ratio(F.get('spi'))),
+                         K.ev('EVM', 'SPI', K.spi(F.get('spi'))),
                          K.ev('EVM', 'Delay', _delay_chip(F))])
 
 
@@ -778,7 +778,7 @@ def t08q13(F, role):
     if not F.get('ok'):
         return _no_project(F)
     head = ("You're right, and it's the correct instinct — a **cost-based SPI always creeps back toward 1.0** near "
-            "the end even on a late job, so **" + K.ratio(F.get('spi')) + "** will flatter you later in the programme.")
+            "the end even on a late job, so **" + K.spi(F.get('spi')) + "** will flatter you later in the programme.")
     body = [
         K.gap_note(GROUNDS['t08q13']) or ("A formal earned-schedule SPI(t) index and trend isn't produced yet — "
                                           "here's the counterpart the tool does give."),
@@ -800,7 +800,7 @@ def t08q13(F, role):
                advice=["From here on, lead the schedule story with the working-day delay to completion, not the "
                        "cost-based SPI.",
                        K.go_deeper('EVM, Critical Path Analyzer', 'For the delay and the driving path behind it')],
-               evidence=[K.ev('EVM', 'SPI (cost-based)', K.ratio(F.get('spi'))),
+               evidence=[K.ev('EVM', 'SPI (cost-based)', K.spi(F.get('spi'))),
                          K.ev('EVM', 'Delay (time-based)', _delay_chip(F)),
                          K.ev('Forecast', 'Finish', F.get('forecast_finish'))])
 

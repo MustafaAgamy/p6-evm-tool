@@ -55,7 +55,7 @@ def test_each_question_gets_the_charts_that_fit_it():
 def test_the_numbers_in_a_chart_are_the_tools_own():
     ch = _all()
     k = {i['label']: i for i in ch['q01'][0]['items']}
-    assert k['SPI']['value'] == '0.66' and k['SPI']['tone'] == 'bad'
+    assert k['SPI']['value'] == '66.00%' and k['SPI']['tone'] == 'bad'
     assert k['Progress']['value'] == '41%' and k['Progress']['hint'] == 'planned 63%'
     assert k['Finish']['value'] == '60 days late'
     assert 'CPI' not in k                                        # no real actual cost in the file: no CPI tile

@@ -30,7 +30,7 @@ def test_the_workbook_carries_every_part_of_the_dashboard(dash, tmp_path):  # no
     flat = [str(x) for r in _values(p, 'Dashboard') for x in r]
     for k in dash['kpis']:                                    # every KPI tile, with the screen's value
         assert k['k'] in flat and k['v'] in flat
-    assert 'Performance indices — 1.00 is on plan' in flat and 'Time status' in flat
+    assert 'Performance indices — SPI 100% and CPI 1.00 are on plan' in flat and 'Time status' in flat
     prog = _values(p, 'Progress')
     names = [r[0] for r in prog if r]
     for d in dash['disciplines']:

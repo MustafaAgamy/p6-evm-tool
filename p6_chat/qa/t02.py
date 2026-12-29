@@ -330,7 +330,7 @@ def t02q09(F, role):
     spi = F.get('spi')
     head = "They measure different things — that's why SPI and the finish date can disagree."
     body = [
-        (f"**SPI ≈ {K.ratio(spi)}** ({K.pct(F.get('pace_pct'))} of plan) is a weighted average across **all "
+        (f"**SPI ≈ {K.spi(spi)}** ({K.pct(F.get('pace_pct'))} of plan) is a weighted average across **all "
          f"{F.get('activity_count') or 'the'} activities** — it blends your on-track fronts in with the lagging ones, "
          "so it's a whole-project *performance* number."),
         (f"The **finish date** is driven only by the **critical chain**. The finish is {K.delay_phrase(F)}, because "
@@ -346,7 +346,7 @@ def t02q09(F, role):
                 "performance and cost-earned pace, not for timing.")
     return K.A(head, body,
                advice=[K.go_deeper('Critical Path Analyzer', 'To see the chain that actually sets the date')],
-               evidence=[K.ev('EVM', 'SPI', K.ratio(spi)),
+               evidence=[K.ev('EVM', 'SPI', K.spi(spi)),
                          K.ev('EVM', 'Delay (critical path)', _sd(F))])
 
 
@@ -436,7 +436,7 @@ def t02q13(F, role):
     body = [
         ("Yes — **Reporting Studio** composes this into one pack (PDF/Word plus an Excel export) from the results you "
          "pick. Here's the spine I'd assemble for a client / claims-consultant delay report:"),
-        (f"• **Headline** — SPI ≈ {K.ratio(F.get('spi'))}, finish {K.delay_phrase(F)}"
+        (f"• **Headline** — SPI ≈ {K.spi(F.get('spi'))}, finish {K.delay_phrase(F)}"
          + K.dates(F, " (forecast ~{ff} vs baseline {bf})") + "."),
         ("• **Driving path** — " + (K.driver_line(F) or "the controlling chain and its float") +
          f", with about {F.get('cpli_critical_count') or '—'} activities at critical float."),
@@ -452,7 +452,7 @@ def t02q13(F, role):
                advice=[K.go_deeper('Reporting Studio', 'To compose and export the pack'),
                        "Pull the Consultant Review and Critical Path results in as sections so the narrative is evidenced."],
                evidence=[K.ev('EVM', 'Headline delay', _sd(F)),
-                         K.ev('EVM', 'SPI', K.ratio(F.get('spi')))])
+                         K.ev('EVM', 'SPI', K.spi(F.get('spi')))])
 
 
 # ── shared bits ────────────────────────────────────────────────────────────────

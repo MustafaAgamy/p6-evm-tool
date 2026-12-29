@@ -7,6 +7,7 @@ boxes), and Planned vs Actual by activity count. `report_excel` mirrors them.
 Nothing here computes a number — it only presents what `p6_update.analysis` produced.
 """
 import html
+from utils import spi_text
 from datetime import datetime
 
 import report_theme
@@ -17,6 +18,11 @@ _PLAN = report_theme.var('rpt-series-3')
 _ACT = report_theme.var('rpt-series-1')
 _MONTHS = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec']
 
+
+
+def _spi_pct(v):
+    """SPI as a % number for an Excel cell (Decision 013: 0.6416 -> 64.16)."""
+    return round(v * 100, 2) if isinstance(v, (int, float)) else (v if v is not None else '')
 
 def _e(v):
     v = _date_text(v)                     # an ISO date shows as 03-Dec.2026 (comment 46)
@@ -416,7 +422,7 @@ def _scope_html(report, code_type=None):
     d = ev - pv
     tiles = [('Cost', _m(s.get('total'))), ('Planned Value', _m(pv)), ('Earned Value', _m(ev)),
              ('EV − PV', f'<span style="color:{bad if d < 0 else good}">{"−" if d < 0 else "+"}{_m(abs(d))}</span>'),
-             ('SPI', f'{ev / pv:.2f}' if pv else '—')]
+             ('SPI', spi_text(ev / pv) if pv else '—')]
     strip = ('<table class="kv5"><tr>' + ''.join(f'<td><div class="t">{t}</div><div class="v">{v}</div></td>' for t, v in tiles)
              + '</tr></table>')
     body = []
@@ -913,14 +919,14 @@ def report_excel_sections(report):
         scope_blocks = [{
             'title': f'5 - Scope by Cost - by {ct}',
             'note': ('Cost = baseline cost of each scope. Planned Value = Cost x planned % at the data date. '
-                     'Earned Value = Cost x actual %. SPI = Earned Value / Planned Value.'),
-            'headers': [str(ct), 'Cost', 'Weight (% of cost)', 'Planned Value', 'Earned Value', 'EV - PV', 'SPI',
+                     'Earned Value = Cost x actual %. SPI % = Earned Value / Planned Value x 100.'),
+            'headers': [str(ct), 'Cost', 'Weight (% of cost)', 'Planned Value', 'Earned Value', 'EV - PV', 'SPI %',
                         'Planned %', 'Actual %'],
             'rows': [[r.get('value', ''), _cost(r.get('bac')), _pcts(r.get('weight_pct'), 1), _cost(r.get('pv')),
-                      _cost(r.get('ev')), _cost(r.get('ev_minus_pv')), r.get('spi'),
+                      _cost(r.get('ev')), _cost(r.get('ev_minus_pv')), _spi_pct(r.get('spi')),
                       _pcts(r.get('planned'), 1), _pcts(r.get('actual'), 1)] for r in s['rows']]
                     + [['Total', _cost(s.get('total')), _pcts(100.0, 1), _cost(s.get('pv')), _cost(s.get('ev')),
-                        _cost(s.get('ev_minus_pv')), s.get('spi'), '', '']],
+                        _cost(s.get('ev_minus_pv')), _spi_pct(s.get('spi')), '', '']],
         }]
         recs = s.get('recommendation') or []
         if recs:
